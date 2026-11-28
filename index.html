@@ -996,11 +996,21 @@ ${offSecs(o).map(secCard).join("")}<div style="padding:26px 0 18px;display:flex;
   tr.querySelectorAll("[data-lf]").forEach(i=>i.onchange=()=>setL(readLines()));
   tr.querySelector(".dl").onclick=e=>sure(e.currentTarget,()=>setL(lines.filter((_,m)=>m!==j)));
   const hd=tr.querySelector(".dg");
-  hd.onmousedown=()=>{tr.draggable=true};hd.onmouseup=()=>{tr.draggable=false};
-  tr.ondragstart=e=>{offDrag=j;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(j))}catch(_){}tr.style.opacity=".4"};
-  tr.ondragend=()=>{tr.draggable=false;tr.style.opacity="";offDrag=null;$("tbl").querySelectorAll(".dr-t,.dr-b").forEach(x=>x.classList.remove("dr-t","dr-b"))};
-  tr.ondragover=e=>{if(offDrag===null||offDrag===j)return;e.preventDefault();$("tbl").querySelectorAll(".dr-t,.dr-b").forEach(x=>x.classList.remove("dr-t","dr-b"));const b=tr.getBoundingClientRect();tr.classList.add(e.clientY>b.top+b.height/2?"dr-b":"dr-t")};
-  tr.ondrop=e=>{e.preventDefault();if(offDrag===null||offDrag===j)return;const b=tr.getBoundingClientRect();let to=e.clientY>b.top+b.height/2?j+1:j;const tsec=offSecOf(lines[j],o),a=lines.slice(),[m]=a.splice(offDrag,1);if(offDrag<to)to--;a.splice(to,0,{...m,sec:tsec});offDrag=null;setL(a)}});
+  hd.style.touchAction="none";
+  hd.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;let drag=false,tgt=null;
+   const clr=()=>$("tbl").querySelectorAll(".dr-t,.dr-b").forEach(x=>x.classList.remove("dr-t","dr-b"));
+   const mv=ev=>{if(!drag&&Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<6)return;
+    if(!drag){drag=true;tr.style.opacity=".4";document.body.style.cursor="grabbing";document.body.style.userSelect="none"}
+    ev.preventDefault();clr();tgt=null;
+    if(ev.clientY<90)window.scrollBy(0,-16);else if(ev.clientY>innerHeight-90)window.scrollBy(0,16);
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),r=el&&el.closest?el.closest("tr[data-j],tr[data-es]"):null;
+    if(r&&r!==tr){if(r.dataset.es!==undefined){tgt={es:r.dataset.es};r.classList.add("dr-t")}else{const b=r.getBoundingClientRect(),pos=ev.clientY>b.top+b.height/2?"b":"t";tgt={j:+r.dataset.j,pos};r.classList.add(pos==="b"?"dr-b":"dr-t")}}};
+   const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);document.body.style.cursor="";document.body.style.userSelect="";tr.style.opacity="";clr();
+    if(!drag||!tgt)return;const a=readLines();
+    if(tgt.es!==undefined){const [m]=a.splice(j,1);a.push({...m,sec:tgt.es});setL(a);return}
+    let to=tgt.pos==="b"?tgt.j+1:tgt.j;const tsec=offSecOf(lines[tgt.j],o),[m]=a.splice(j,1);if(j<to)to--;a.splice(to,0,{...m,sec:tsec});setL(a)};
+   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
+ });
   const showS=()=>{offQ=$("ofs").value;$("ofx").style.display=offQ?"":"none";const q=offQ.trim().toLowerCase();const bn=r=>r.fam?(r.pb||r.brand||""):(r.brand||"");
    const isC=offSrc==="cat";let pool=stock;
    if(isC){const brs=[...new Set(stock.map(bn))].sort((a,b)=>a.localeCompare(b));if(offB&&!brs.includes(offB)){offB="";offFo=""}
