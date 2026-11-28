@@ -23,6 +23,7 @@ main{max-width:1100px;margin:14px auto;padding:0 16px 40px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
 .add{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .add label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;flex:1 1 130px}
+.dtc label{flex:1 1 150px}.dtc input,.dtc select{height:40px;box-sizing:border-box}.dtc .tmb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:40px;box-sizing:border-box;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);padding:4px 8px}.dtc .tmb .btn{margin-left:auto;padding:4px 12px;font-size:12.5px;white-space:nowrap;width:auto;flex:none}
 input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:7px 8px;width:100%;min-width:0}
 .btn{background:var(--ac);color:var(--act);border:0;border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer}
 .wrap{overflow-x:auto}
@@ -2248,8 +2249,8 @@ function detInc(t){
 function drawDet(el,t){
  const F=[["nume","Event","text"],["cid","Client","client"],["start","Start date","date"],["end","End date","date"],["team","Team","text"],["fx","Manual factor (empty = auto)","number"]];
  const crewAll=[...new Set((t.conc||[]).flatMap(x=>crewArr(x.c)))];
- const teamBlk=`<label>Team<div id="dtm" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0">${crewAll.length?crewAll.map(n=>`<span class="chip">${esc(n)}</span>`).join(""):`<span style="color:var(--mut)">${t.team?esc(t.team):"No team assigned"}</span>`}<button type="button" class="btn" id="dset" style="margin-left:auto">👥 ${crewAll.length?"Change team":"Assign team"} (all days)</button></div></label>`;
- el.innerHTML=`<div class="card add">${F.map(([k,l,ty])=>k==="team"?teamBlk:ty==="client"?`<label>${l}<select data-k="${k}">${clientOpts(t[k])}</select></label>`:`<label>${l}<input data-k="${k}" type="${ty}" ${ty==="number"?'step="any"':""} value="${esc(t[k])}"></label>`).join("")}</div><div class="note">Automatic factor: ${tdays(t)} days → ×${fac(tdays(t))}</div>`+detInc(t);
+ const teamBlk=`<label style="flex:1 1 100%">Team<div id="dtm" class="tmb">${crewAll.length?crewAll.map(n=>`<span class="chip">${esc(n)}</span>`).join(""):`<span style="color:var(--mut)">${t.team?esc(t.team):"No team assigned"}</span>`}<button type="button" class="btn" id="dset" title="Applies to all days of the event">👥 ${crewAll.length?"Change team":"Assign team"}</button></div></label>`;
+ el.innerHTML=`<div class="card add dtc">${F.filter(f=>f[0]!=="team").map(([k,l,ty])=>ty==="client"?`<label>${l}<select data-k="${k}">${clientOpts(t[k])}</select></label>`:`<label>${l}<input data-k="${k}" type="${ty}" ${ty==="number"?'step="any"':""} value="${esc(t[k])}"></label>`).join("")}${teamBlk}</div><div class="note">Automatic factor: ${tdays(t)} days → ×${fac(tdays(t))}</div>`+detInc(t);
  el.querySelectorAll("input[data-k],select[data-k]").forEach(i=>i.onchange=()=>{const k=i.dataset.k;upd(t.id,k,i.type==="number"?(parseFloat(i.value)||0):i.value)});
  $("dset").onclick=e=>{e.preventDefault();openCrew($("dset"),crewAll,sel=>{const v=sel.join(", ");upd(t.id,"conc",(t.conc||[]).map(x=>({...x,c:v})))})};
 }
