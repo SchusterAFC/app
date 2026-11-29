@@ -1210,7 +1210,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
   rw.forEach(t=>{T(t,M,y,F,7.5,MUT);y-=10.5});y-=8}
  if(accOn){ens(96);y=Math.min(y,170);heading(L("Order confirmation","Confirmare comandă"));
   const cw2=(CW-60)/2,xs2=[M,M+cw2+60],ttl=[L("For Schuster AFC S.R.L.","Pentru Schuster AFC S.R.L."),L("Client","Client")];
-  ttl.forEach((tt,k)=>{const x0=xs2[k];T(tt,x0,y,F,8.5,MUT);hline(y-38,MUT,.5,x0,x0+cw2*.8);let sy2=y-49;if(k===0&&o.sign){const sn=offPers({by:o.sign}).n;if(sn){T(sn,x0,sy2,F,9.5,INK);sy2-=11}}T(L("Signature","Semnătură"),x0,sy2,F,7,MUT)});
+  ttl.forEach((tt,k)=>{const x0=xs2[k];T(tt,x0,y,F,8.5,MUT);hline(y-38,MUT,.5,x0,x0+cw2*.8);let sy2=y-49;T(L("Signature","Semnătură"),x0,sy2,F,7,MUT)});
   y-=56}
  // ---- footers
  pages.forEach((p,i)=>{p.drawLine({start:{x:M,y:46},end:{x:M+CW,y:46},thickness:.6,color:LINE});
