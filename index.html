@@ -1137,7 +1137,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
  let tableTop=y;const NEXT=H-70;
  const header=()=>{const h=30;rect(M,y-h,CW,h,NAVY);cols.forEach((k,i)=>{const ls=wrap(k[0],B,7.8,k[1]-12);ls.forEach((t,n)=>{const ty=y-h/2+(ls.length-1)*4.6-n*9.2-2.6;if(k[2]==="l")T(t,xs[i]+8,ty,B,7.8,WHITE);else if(k[2]==="r")TR(t,xs[i]+k[1]-8,ty,B,7.8,WHITE);else TC(t,xs[i],k[1],ty,B,7.8,WHITE)})});y-=h};
  const contHead=()=>{{let tx=M;"OFFER".split("").forEach(ch=>{T(ch,tx,H-44,F,10,NAVY);tx+=wd(ch,F,10)+3})}if(o.client)TR(String(o.client).replace(/\s*\n\s*/g," "),W-M,H-44,F,9,MUT);hline(H-52,LINE,.8)};
- let CONT="";const newPage=nh=>{page=doc.addPage([W,H]);pages.push(page);contHead();y=NEXT;if(nh!==true){if(CONT){rect(M,y-22,CW,24,STRIPE);rect(M,y-22,3.4,24,NAVY);let tx=M+14;CONT.toUpperCase().split("").forEach(ch=>{T(ch,tx,y-14,B,9.5,NAVY);tx+=wd(ch,B,9.5)+.9});y-=34}header()}};
+ let CONT="";const newPage=nh=>{page=doc.addPage([W,H]);pages.push(page);contHead();y=NEXT;if(nh!==true){if(CONT){rect(M,y-22,CW,24,STRIPE);rect(M,y-22,3.4,24,NAVY);let tx=M+14;CONT.toUpperCase().split("").forEach(ch=>{T(ch,tx,y-14,B,9.5,NAVY);tx+=wd(ch,B,9.5)+.15});y-=34}header()}};
  const SC=offSecs(o),multi=SC.length>1||!!clean(SC[0].name||"")||SC.some(x=>x.sdOn&&+x.sd>0);let drawn=0;
  if(!lines.length){setCols(offSecs(o)[0]);header();y-=30;TC("No items",M,CW,y+10,I,9,MUT)}
  const LASTSC=[...SC].reverse().find(x=>lines.some(l=>offSecOf(l,o)===x.id));
@@ -1148,7 +1148,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
   const isLast0=sc===LASTSC,NT0=(hasD?150:118)+30,sub0=(SC.length>1&&sc.sdOn&&+sc.sd>0)?80:0;
   const blk=(multi?(drawn?56:0)+40:0)+30+sl.reduce((a,l)=>a+rhf(l),0)+sub0+(isLast0?NT0:0),cap=NEXT-78;
   if((pages.length>1||drawn>0)&&y-blk<78&&y<NEXT-4&&blk<=cap*(isLast0?.88:.6)){newPage(true);drawn=0}}
- if(multi){if(drawn)y-=56;if(y-140<78)newPage(true);const sh=30;rect(M,y-sh+2,CW,sh-2,STRIPE);rect(M,y-sh+6,3.4,sh-8,NAVY);const nm=clean(sc.name||"Items").toUpperCase();let tx=M+14;nm.split("").forEach(ch=>{T(ch,tx,y-17,B,11,NAVY);tx+=wd(ch,B,11)+.9});if(sc.sdOn&&+sc.sd>0)T((+sc.sd)+"% discount applied",tx+10,y-16.6,I,8.5,MUT);TR(offMoney((c.bySec[sc.id]||{tot:0}).tot),M+CW-2,y-17,B,11,NAVY);hline(y-sh+2,NAVY,1.1);y-=sh+10}
+ if(multi){if(drawn)y-=56;if(y-140<78)newPage(true);const sh=30;rect(M,y-sh+2,CW,sh-2,STRIPE);rect(M,y-sh+6,3.4,sh-8,NAVY);const nm=clean(sc.name||"Items").toUpperCase();let tx=M+14;nm.split("").forEach(ch=>{T(ch,tx,y-17,B,11,NAVY);tx+=wd(ch,B,11)+.15});if(sc.sdOn&&+sc.sd>0)T((+sc.sd)+"% discount applied",tx+10,y-16.6,I,8.5,MUT);TR(offMoney((c.bySec[sc.id]||{tot:0}).tot),M+CW-2,y-17,B,11,NAVY);hline(y-sh+2,NAVY,1.1);y-=sh+10}
  setCols(sc);header();
  const DI=ci("desc"),DW=cols[DI][1],cfg=sc.cols||{},showB=!(cfg.brand&&cfg.brand.hide),showM=!(cfg.model&&cfg.model.hide);
  sl.forEach((l,j)=>{
