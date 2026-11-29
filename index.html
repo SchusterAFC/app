@@ -433,6 +433,11 @@ html.axh body{--mut:var(--tx);--bd:color-mix(in srgb,var(--tx) 55%,transparent);
 .axb{font-size:12px!important;line-height:22px;height:22px;margin:0 4px!important}.axb.cl{margin-left:0!important}.axb.cr{margin-right:0!important}
 .axth{align-self:center;height:6px;border-radius:3px;background:var(--c);margin:0 7px;opacity:.85;pointer-events:auto}
 .axb{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent) 0%,color-mix(in srgb,var(--c) 14%,transparent) 55%,transparent 100%)!important}
+.axsec .axs[data-s]{font-size:22px;font-weight:800;padding:28px 48px;border-radius:16px}
+.axtl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.axst{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.axst.sh{color:#2fb67c;border-color:#2fb67c;background:rgba(47,182,124,.12)}.axst.fr{color:#e08a1e;border-color:#e08a1e;background:rgba(224,138,30,.12)}
+.axvn{font-size:12.5px;color:var(--tx)}
 .axmore{font-size:11px;color:var(--mut);padding:0 8px;line-height:20px}
 .axlg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12px;color:var(--mut)}
 .axlg>span{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
@@ -2484,14 +2489,15 @@ function axDash(){
  const tours=(data.tours||[]).filter(t=>t.start),cl=t=>((data.clients||[]).find(c=>c.id===t.cid)||{}).nume||"";
  const cur=tours.filter(t=>t.start<=td&&(t.end||t.start)>=td).sort((a,b)=>a.start.localeCompare(b.start));
  const up=tours.filter(t=>t.start>td).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,6);
- const evRow=(t,tag)=>`<button type="button" class="axr" data-ev="${esc(t.id)}"><span><b>${esc(t.nume||"(no name)")}</b><small>${esc([cl(t),t.loc].filter(Boolean).join(" · "))}</small></span><span class="axd2">${tag||""}${axDm(t.start)}${t.end&&t.end!==t.start?" – "+axDm(t.end):""}</span></button>`;
+ const evSt=t=>{const r=(t.conc||[]).find(x=>x&&x.d===td);if(!r)return"";const free=r.k==="free",lb=tipL(r),det=[r.o,r.s].filter(Boolean).join(" · ");return `<span class="axst ${free?"fr":"sh"}">${esc(lb)}</span>${det?`<span class="axvn">${esc(det)}</span>`:""}`};
+ const evRow=(t,tag)=>`<button type="button" class="axr" data-ev="${esc(t.id)}"><span><b>${esc(t.nume||"(no name)")}</b><small>${esc([cl(t),t.loc].filter(Boolean).join(" · "))}</small>${tag?`<span class="axtl">${evSt(t)}</span>`:""}</span><span class="axd2">${tag||""}${axDm(t.start)}${t.end&&t.end!==t.start?" – "+axDm(t.end):""}</span></button>`;
  const offs=offList().filter(o=>axSt(o)==="sent").slice(0,8),cfl=axConflicts();
  let inv=0,col=0,unp=[];(data.tours||[]).forEach(t=>{const x=axInc(t);inv+=x.inv;col+=x.col;if(x.inv-x.col>0.5)unp.push([t,x.inv-x.col])});unp.sort((a,b)=>b[1]-a[1]);
  const E=v=>fmt(v)+" EUR";
  const secBtn=["sales","rental"].filter(s=>secTabs(s).length).map(s=>`<button type="button" class="axs" data-s="${s}">${esc(nm[s])}</button>`).join("");
  let h=`<div class="axtop"><div class="axtitle">Overview<small>${axDm(td)}</small></div><div class="axsec">${secBtn}</div></div><div class="axg">`;
  if(!gh.includes("rental:tours"))h+=`<div class="card axc"><div class="axh">Today &amp; upcoming events</div>${cur.map(t=>evRow(t,"<em>Today</em> ")).join("")}${up.map(t=>evRow(t)).join("")}${cur.length||up.length?"":'<div class="axe">No events today or coming up.</div>'}</div>`;
- if(!gh.includes("sales:offers"))h+=`<div class="card axc"><div class="axh">Offers waiting for an answer</div>${offs.map(o=>`<div class="axr"><button type="button" class="axo" data-of="${esc(o.id)}"><b>${esc(o.name||"Offer")}</b><small>${esc([o.client,axDm(o.date)].filter(Boolean).join(" · "))}</small></button>${gu?"":`<button type="button" class="axa" data-oacc="${esc(o.id)}" title="Mark as accepted">Accepted ✓</button><button type="button" class="axa" data-olost="${esc(o.id)}" title="Mark as lost">Lost</button>`}</div>`).join("")}${offs.length?"":'<div class="axe">No offers waiting. Offers become “Sent” when you download their PDF.</div>'}</div>`;
+ if(false)h+=`<div class="card axc"><div class="axh">Offers waiting for an answer</div>${offs.map(o=>`<div class="axr"><button type="button" class="axo" data-of="${esc(o.id)}"><b>${esc(o.name||"Offer")}</b><small>${esc([o.client,axDm(o.date)].filter(Boolean).join(" · "))}</small></button>${gu?"":`<button type="button" class="axa" data-oacc="${esc(o.id)}" title="Mark as accepted">Accepted ✓</button><button type="button" class="axa" data-olost="${esc(o.id)}" title="Mark as lost">Lost</button>`}</div>`).join("")}${offs.length?"":'<div class="axe">No offers waiting. Offers become “Sent” when you download their PDF.</div>'}</div>`;
  if(cfl.length&&!gh.includes("rental:calendar"))h+=`<div class="card axc"><div class="axh">Equipment conflicts</div>${cfl.slice(0,4).map(c=>`<button type="button" class="axr" data-cf="1"><span><b>${esc([c.r.brand,c.r.nume].filter(Boolean).join(" "))}</b><small>${esc(c.tours.map(t=>t.nume).join(" + "))}</small></span><span class="axd2 un">need ${c.need}, have ${c.have}</span></button>`).join("")}${cfl.length>4?`<div class="axe">+ ${cfl.length-4} more</div>`:""}</div>`;
  if(!np&&!gh.includes("rental:invoice"))h+=`<div class="card axc"><div class="axh">Invoiced &amp; unpaid</div><div class="axk"><div><small>Invoiced</small><b>${E(inv)}</b></div><div><small>Collected</small><b>${E(col)}</b></div><div class="un"><small>Unpaid</small><b>${E(inv-col)}</b></div></div>${unp.slice(0,5).map(([t,v])=>`<button type="button" class="axr" data-iv="${esc(t.id)}"><span><b>${esc(t.nume||"(no name)")}</b><small>${esc(cl(t))}</small></span><span class="axd2 un">${E(v)}</span></button>`).join("")}</div>`;
  $("tbl").innerHTML=h+"</div>";
