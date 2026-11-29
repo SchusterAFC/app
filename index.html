@@ -2559,6 +2559,10 @@ document.addEventListener("keydown",e=>{
   if(axUn.length)axUndo(axUn[axUn.length-1]);return}
  if(mod&&!inF&&k==="y"){const b=$("sredo");if(b&&!b.disabled){e.preventDefault();b.click()}}
 });
+/* dragging from inside a dialog and releasing on the backdrop must not close it */
+let axMd=null;
+document.addEventListener("mousedown",e=>{axMd=e.target},true);
+document.addEventListener("click",e=>{const m=axMd;axMd=null;if(m&&m!==e.target&&e.detail!==0&&e.target.contains&&e.target.contains(m)){e.stopPropagation();e.stopImmediatePropagation()}},true);
 axPrefs();
 
 init();
