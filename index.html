@@ -431,7 +431,7 @@ html.axh body{--mut:var(--tx);--bd:color-mix(in srgb,var(--tx) 55%,transparent);
 .axb.cf{box-shadow:inset 0 0 0 1.5px #e5534b}
 .axwf{grid-template-rows:26px!important;grid-auto-rows:22px!important;min-height:0!important;row-gap:3px!important;padding-bottom:8px}
 .axb{font-size:12px!important;line-height:22px;height:22px;margin:0 4px!important}.axb.cl{margin-left:0!important}.axb.cr{margin-right:0!important}
-.axth{align-self:center;height:5px;border-radius:3px;background:var(--c);margin:0 2px;opacity:.85;pointer-events:auto}
+.axth{align-self:center;height:6px;border-radius:3px;background:var(--c);margin:0 7px;opacity:.85;pointer-events:auto}
 .axmore{font-size:11px;color:var(--mut);padding:0 8px;line-height:20px}
 .axlg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12px;color:var(--mut)}
 .axlg>span{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
@@ -2547,7 +2547,7 @@ function drawCalendar(){
  const [Y,M]=axCalM,pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),td=iso(now);
  const MN=new Date(Y,M,1).toLocaleString("en-GB",{month:"long",year:"numeric"});
  const tours=(data.tours||[]).filter(t=>t.start).sort((a,b)=>a.start.localeCompare(b.start)),conf=axConflicts(),cT=new Set();conf.forEach(c=>c.tours.forEach(t=>cT.add(t.id)));
- const colOf=t=>AXCOL[Math.abs([...String(t.id)].reduce((a,ch)=>a+ch.charCodeAt(0),0))%AXCOL.length];
+ const colOf=t=>AXCOL[Math.max(0,tours.indexOf(t))%AXCOL.length];
  const axLong=t=>Math.round((new Date(t.end||t.start)-new Date(t.start))/864e5)>21,shortT=tours.filter(t=>!axLong(t)),longT=tours.filter(axLong);
  let body="";
  if(axCalV==="events"){
@@ -2560,7 +2560,7 @@ function drawCalendar(){
    const lanes=[];seg.forEach(g=>{let l=0;while(lanes[l]&&lanes[l]>=g.s)l++;lanes[l]=g.e;g.l=l});const hid=[0,0,0,0,0,0,0];seg.forEach(g=>{if(g.l>=3)for(let d=g.s;d<=g.e;d++)hid[d]++});
    const nl=longT.filter(t=>t.start<=b&&(t.end||t.start)>=a).length;let cells="",nums="";
    for(let d=0;d<7;d++){const dd=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+d),is=iso(dd);cells+=`<i class="${dd.getMonth()!==M?"o":""}"></i>`;nums+=`<span class="axn${is===td?" td":""}${dd.getMonth()!==M?" o":""}" style="grid-column:${d+1};grid-row:1">${dd.getDate()}</span>`}
-   body+=`<div class="axw"><div class="axwb">${cells}</div><div class="axwf" style="grid-template-rows:26px repeat(${nl},9px)!important">${nums}${longT.filter(t=>t.start<=b&&(t.end||t.start)>=a).map((t,i)=>{const s0=t.start<a?0:Math.round((new Date(t.start)-ws)/864e5),e0=(t.end||t.start)>b?6:Math.round((new Date(t.end||t.start)-ws)/864e5);return `<i class="axth" title="${esc(t.nume+" · "+axDm(t.start)+" – "+axDm(t.end))}" style="grid-column:${s0+1}/${e0+2};grid-row:${2+i};--c:${colOf(t)}"></i>`}).join("")}${hid.map((n,d)=>n?`<span class="axmore" style="grid-column:${d+1};grid-row:${5+nl}">+${n} more</span>`:"").join("")}${seg.filter(g=>g.l<3).map(g=>`<button type="button" class="axb${cT.has(g.t.id)?" cf":""}${g.cl?" cl":""}${g.cr?" cr":""}" data-ev="${esc(g.t.id)}" title="${esc((g.t.nume||"")+" · "+axDm(g.t.start)+(g.t.end&&g.t.end!==g.t.start?" – "+axDm(g.t.end):"")+(cT.has(g.t.id)?" · equipment conflict":""))}" style="grid-column:${g.s+1}/${g.e+2};grid-row:${g.l+2+nl};--c:${colOf(g.t)}">${esc(g.t.nume||"(no name)")}</button>`).join("")}</div></div>`}
+   body+=`<div class="axw"><div class="axwb">${cells}</div><div class="axwf" style="grid-template-rows:26px repeat(${nl},9px)!important">${nums}${longT.filter(t=>t.start<=b&&(t.end||t.start)>=a).map((t,i)=>{const s0=t.start<a?0:Math.round((new Date(t.start)-ws)/864e5),e0=(t.end||t.start)>b?6:Math.round((new Date(t.end||t.start)-ws)/864e5);return Array.from({length:e0-s0+1},(_,k)=>`<i class="axth" title="${esc(t.nume+" · "+axDm(t.start)+" – "+axDm(t.end))}" style="grid-column:${s0+k+1};grid-row:${2+i};--c:${colOf(t)}"></i>`).join("")}).join("")}${hid.map((n,d)=>n?`<span class="axmore" style="grid-column:${d+1};grid-row:${5+nl}">+${n} more</span>`:"").join("")}${seg.filter(g=>g.l<3).map(g=>`<button type="button" class="axb${cT.has(g.t.id)?" cf":""}${g.cl?" cl":""}${g.cr?" cr":""}" data-ev="${esc(g.t.id)}" title="${esc((g.t.nume||"")+" · "+axDm(g.t.start)+(g.t.end&&g.t.end!==g.t.start?" – "+axDm(g.t.end):"")+(cT.has(g.t.id)?" · equipment conflict":""))}" style="grid-column:${g.s+1}/${g.e+2};grid-row:${g.l+2+nl};--c:${colOf(g.t)}">${esc(g.t.nume||"(no name)")}</button>`).join("")}</div></div>`}
   body+='</div>';
  }else if(axCalV==="team"){
   const days=new Date(Y,M+1,0).getDate(),P=new Map(),pre=Y+"-"+pad(M+1)+"-";
