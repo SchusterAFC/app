@@ -428,8 +428,8 @@ html.axh body{--mut:var(--tx);--bd:color-mix(in srgb,var(--tx) 55%,transparent);
 .axtm{border-collapse:collapse;font-size:12px}.axtm th,.axtm td{border:1px solid var(--bd);padding:4px 5px;text-align:center;min-width:24px}.axtm td:first-child,.axtm th:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--card);padding:6px 10px}.axdot{display:inline-block;width:14px;height:14px;border-radius:4px}
 @media (max-width:640px){.axwf{min-height:70px}.axb{font-size:10.5px;padding:0 4px}.axn{padding-left:3px}}
 
-select.ost{border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:700;background:transparent;color:var(--tx);font-family:inherit}
-select.ost-sent{color:#4f8cff;border-color:#4f8cff}select.ost-accepted{color:#2fb67c;border-color:#2fb67c}select.ost-lost{color:#e5534b;border-color:#e5534b}
+select.ost{width:auto!important;min-width:0!important;flex:0 0 auto;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:700;background-color:transparent;color:var(--tx);font-family:inherit;height:auto;cursor:pointer}
+select.ost-draft{color:var(--tx)}select.ost-sent{color:#e08a1e;border-color:#e08a1e}select.ost-accepted{color:#2fb67c;border-color:#2fb67c}select.ost-lost{color:#e5534b;border-color:#e5534b}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
