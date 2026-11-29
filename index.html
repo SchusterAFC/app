@@ -1805,6 +1805,9 @@ function closeDP(){if(dpEl){dpEl.remove();dpEl=null}}
 const isDateInp=t=>t&&t.tagName==="INPUT"&&(t.placeholder==="zz.ll.aaaa"||(t.type==="date"&&!!dpRole(t)));
 const blockNat=e=>{if(e.target&&e.target.tagName==="INPUT"&&e.target.type==="date"&&dpRole(e.target)){e.preventDefault();if(!dpEl||dpEl.dataset.for!==(e.target.id||e.target.dataset.k))openDP(e.target)}};
 document.addEventListener("touchstart",blockNat,{capture:true,passive:false});document.addEventListener("mousedown",blockNat,true);
+document.addEventListener("click",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="date"&&dpRole(t)){e.preventDefault();if(!dpEl||dpEl.dataset.for!==(t.id||t.dataset.k))openDP(t)}},true);
+document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="date"&&dpRole(t)&&(e.key==="Enter"||e.key===" "||(e.altKey&&e.key==="ArrowDown")||e.key==="F4")){e.preventDefault();openDP(t)}},true);
+(()=>{const st=document.createElement("style");st.textContent='input[type="date"][data-k="start"]::-webkit-calendar-picker-indicator,input[type="date"][data-k="end"]::-webkit-calendar-picker-indicator{display:none}';document.head.appendChild(st)})();
 function dpRole(i){if(i.dataset.k==="start")return"start";if(i.dataset.k==="end")return"end";if(typeof tab!=="undefined"&&tab==="tours"&&/^a\d+$/.test(i.id)){const c=T.tours.c[+i.id.slice(1)];if(c&&c[0]==="start")return"start";if(c&&c[0]==="end")return"end"}return""}
 function dpPair(i){const r=dpRole(i);if(!r)return null;if(i.dataset.k){const sc=i.closest(".card,form,div")||document;return(i.parentElement.parentElement||document).querySelector('[data-k="'+(r==="start"?"end":"start")+'"]')||document.querySelector('[data-k="'+(r==="start"?"end":"start")+'"]')}const n=+i.id.slice(1)+(r==="start"?1:-1);return document.getElementById("a"+n)}
 function openDP(inp,reuse){
@@ -1840,7 +1843,7 @@ function openDP(inp,reuse){
 document.addEventListener("focusin",e=>{if(isDateInp(e.target))openDP(e.target)});
 document.addEventListener("click",e=>{if(isDateInp(e.target)&&!dpEl)openDP(e.target)});
 document.addEventListener("mousedown",e=>{if(dpEl&&!dpEl.contains(e.target)&&!isDateInp(e.target))closeDP()});
-document.addEventListener("keydown",e=>{if(dpEl&&(e.key==="Escape"||e.key==="Enter"||e.key==="Tab"))closeDP()});
+document.addEventListener("keydown",e=>{if(dpEl&&(e.key==="Escape"||e.key==="Enter"||e.key==="Tab")){if(e.key==="Enter"&&e.target&&e.target.type==="date"&&dpRole(e.target))return;closeDP()}});
 window.addEventListener("scroll",closeDP,true);
 function payBar(){
  return `<div class="ph selbar"><span class="sb" style="align-items:center">De la <input id="pf" placeholder="dd.mm.yyyy" style="width:110px" value="${fd(payFrom)}"> to <input id="pt" placeholder="dd.mm.yyyy" style="width:110px" value="${fd(payTo)}"></span><span class="sb"><button class="eq" id="pm">This month</button><button class="eq" id="pa">All</button></span></div>`;
