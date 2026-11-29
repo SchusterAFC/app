@@ -439,6 +439,7 @@ html.axh body{--mut:var(--tx);--bd:color-mix(in srgb,var(--tx) 55%,transparent);
 .axst.sh{color:#2fb67c;border-color:#2fb67c;background:rgba(47,182,124,.12)}.axst.fr{color:#e08a1e;border-color:#e08a1e;background:rgba(224,138,30,.12)}
 .axvn{font-size:12.5px;color:var(--tx)}
 input.tba{color:var(--mut);font-style:italic}
+.axb.axoff{opacity:.32;filter:saturate(.6)}.axb.axoff:hover{opacity:.7}
 .axmore{font-size:11px;color:var(--mut);padding:0 8px;line-height:20px}
 .axlg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12px;color:var(--mut)}
 .axlg>span{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
@@ -2559,6 +2560,12 @@ async function axIcsSave(){
  if(!dl){notify("Download is not available here");return}
  try{await dl.save({filename:"Schuster AFC events.ics",data:new TextEncoder().encode(axIcs())});axToast("Calendar exported")}catch(e){if(!(e&&e.code==="declined"))notify("Could not export")}
 }
+function axShowDays(t){
+ const cs=(t.conc||[]).filter(x=>x&&x.d),o=new Map();
+ if(!cs.length){if(!t.start)return o;const e=t.end||t.start;for(let d=new Date(t.start+"T00:00:00");;d.setDate(d.getDate()+1)){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(k>e)break;o.set(k,"show");if(o.size>400)break}return o}
+ cs.forEach(x=>{const sh=x.k!=="free"&&!x.lt;if(sh||!o.has(x.d))o.set(x.d,sh?"show":"off")});
+ return o;
+}
 function drawCalendar(){
  $("add").style.display="none";$("tbl").classList.add("flat");$("tbl").style.display="";$("pick").innerHTML="";$("note").textContent="";
  const now=new Date();if(!axCalM)axCalM=[now.getFullYear(),now.getMonth()];
@@ -2574,11 +2581,11 @@ function drawCalendar(){
   body+='<div class="axdow">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span>${d}</span>`).join("")+'</div><div class="axcal">';
   for(let w=0;w<weeks;w++){
    const ws=new Date(start.getFullYear(),start.getMonth(),start.getDate()+w*7),we=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+6),a=iso(ws),b=iso(we);
-   const seg=shortT.filter(t=>t.start<=b&&(t.end||t.start)>=a).map(t=>{const s=t.start<a?0:Math.round((new Date(t.start)-ws)/864e5),e=(t.end||t.start)>b?6:Math.round((new Date(t.end||t.start)-ws)/864e5);return{t,s,e,cl:t.start<a,cr:(t.end||t.start)>b}});
-   const lanes=[];seg.forEach(g=>{let l=0;while(lanes[l]&&lanes[l]>=g.s)l++;lanes[l]=g.e;g.l=l});const hid=[0,0,0,0,0,0,0];seg.forEach(g=>{if(g.l>=3)for(let d=g.s;d<=g.e;d++)hid[d]++});
+   const seg=[],laneOf={};shortT.forEach(t=>{const sd=axShowDays(t);for(let d=0;d<7;d++){const dd=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+d);if(sd.has(iso(dd))){if(laneOf[t.id]===undefined)laneOf[t.id]=Object.keys(laneOf).length;seg.push({t,s:d,e:d,cl:false,cr:false,l:laneOf[t.id],off:sd.get(iso(dd))==="off"})}}});
+   const hid=[0,0,0,0,0,0,0];seg.forEach(g=>{if(g.l>=3)for(let d=g.s;d<=g.e;d++)hid[d]++});
    const nl=longT.filter(t=>t.start<=b&&(t.end||t.start)>=a).length;let cells="",nums="";
    for(let d=0;d<7;d++){const dd=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+d),is=iso(dd);cells+=`<i class="${dd.getMonth()!==M?"o":""}"></i>`;nums+=`<span class="axn${is===td?" td":""}${dd.getMonth()!==M?" o":""}" style="grid-column:${d+1};grid-row:1">${dd.getDate()}</span>`}
-   body+=`<div class="axw"><div class="axwb">${cells}</div><div class="axwf" style="grid-template-rows:26px repeat(${nl},9px)!important">${nums}${longT.filter(t=>t.start<=b&&(t.end||t.start)>=a).map((t,i)=>{const s0=t.start<a?0:Math.round((new Date(t.start)-ws)/864e5),e0=(t.end||t.start)>b?6:Math.round((new Date(t.end||t.start)-ws)/864e5);return Array.from({length:e0-s0+1},(_,k)=>`<i class="axth" title="${esc(t.nume+" · "+axDm(t.start)+" – "+axDm(t.end))}" style="grid-column:${s0+k+1};grid-row:${2+i};--c:${colOf(t)}"></i>`).join("")}).join("")}${hid.map((n,d)=>n?`<span class="axmore" style="grid-column:${d+1};grid-row:${5+nl}">+${n} more</span>`:"").join("")}${seg.filter(g=>g.l<3).flatMap(g0=>Array.from({length:g0.e-g0.s+1},(_,k)=>({...g0,s:g0.s+k,e:g0.s+k,cl:false,cr:false}))).map(g=>`<button type="button" class="axb${cT.has(g.t.id)?" cf":""}${g.cl?" cl":""}${g.cr?" cr":""}" data-ev="${esc(g.t.id)}" title="${esc((g.t.nume||"")+" · "+axDm(g.t.start)+(g.t.end&&g.t.end!==g.t.start?" – "+axDm(g.t.end):"")+(cT.has(g.t.id)?" · equipment conflict":""))}" style="grid-column:${g.s+1}/${g.e+2};grid-row:${g.l+2+nl};--c:${colOf(g.t)}">${esc(g.t.nume||"(no name)")}</button>`).join("")}</div></div>`}
+   body+=`<div class="axw"><div class="axwb">${cells}</div><div class="axwf" style="grid-template-rows:26px repeat(${nl},9px)!important">${nums}${longT.filter(t=>t.start<=b&&(t.end||t.start)>=a).map((t,i)=>{const s0=t.start<a?0:Math.round((new Date(t.start)-ws)/864e5),e0=(t.end||t.start)>b?6:Math.round((new Date(t.end||t.start)-ws)/864e5);return Array.from({length:e0-s0+1},(_,k)=>`<i class="axth" title="${esc(t.nume+" · "+axDm(t.start)+" – "+axDm(t.end))}" style="grid-column:${s0+k+1};grid-row:${2+i};--c:${colOf(t)}"></i>`).join("")}).join("")}${hid.map((n,d)=>n?`<span class="axmore" style="grid-column:${d+1};grid-row:${5+nl}">+${n} more</span>`:"").join("")}${seg.filter(g=>g.l<3).flatMap(g0=>Array.from({length:g0.e-g0.s+1},(_,k)=>({...g0,s:g0.s+k,e:g0.s+k,cl:false,cr:false}))).map(g=>`<button type="button" class="axb${g.off?" axoff":""}${cT.has(g.t.id)?" cf":""}${g.cl?" cl":""}${g.cr?" cr":""}" data-ev="${esc(g.t.id)}" title="${esc((g.t.nume||"")+" · "+axDm(g.t.start)+(g.t.end&&g.t.end!==g.t.start?" – "+axDm(g.t.end):"")+(cT.has(g.t.id)?" · equipment conflict":""))}" style="grid-column:${g.s+1}/${g.e+2};grid-row:${g.l+2+nl};--c:${colOf(g.t)}">${esc(g.t.nume||"(no name)")}</button>`).join("")}</div></div>`}
   body+='</div>';
  }else if(axCalV==="team"){
   const days=new Date(Y,M+1,0).getDate(),P=new Map(),pre=Y+"-"+pad(M+1)+"-";
