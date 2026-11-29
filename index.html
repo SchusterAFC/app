@@ -481,11 +481,14 @@ async function fbStart(){
  try{
   firebase.initializeApp(FB_CFG);
   const auth=firebase.auth();
+  try{await auth.getRedirectResult()}catch(e){console.error(e)}
   let user=await new Promise(res=>{const u=auth.onAuthStateChanged(x=>{u();res(x)})});
   while(!user){
    await new Promise(done=>{
     const o=fbOverlay('<h2>Schuster AFC Integrated Systems</h2><p>Sign in with your Google account to continue.</p><button id="fbg" type="button">Sign in with Google</button><div class="er" id="fber"></div>');
-    o.querySelector("#fbg").onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());user=auth.currentUser;done()}catch(e){o.querySelector("#fber").textContent=(e&&e.code==="auth/popup-closed-by-user")?"":("Sign-in failed: "+((e&&e.message)||e))}}
+    const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)|Messenger/i.test(navigator.userAgent);
+    if(inApp)o.querySelector("#fber").textContent="This looks like an in-app browser (WhatsApp, Facebook…). If sign-in fails, open this page in Safari or Chrome.";
+    o.querySelector("#fbg").onclick=async()=>{const pr=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(pr);user=auth.currentUser;done()}catch(e){const c=e&&e.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"){o.querySelector("#fber").textContent="";return}if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"){o.querySelector("#fber").textContent="Popup blocked, redirecting to Google…";try{await auth.signInWithRedirect(pr);return}catch(e2){e=e2}}o.querySelector("#fber").textContent="Sign-in failed: "+((e&&e.message)||e)+" — open this page in Safari or Chrome (not inside WhatsApp/other apps)."}}
    });
   }
   const o=document.getElementById("fbl");if(o)o.remove();
