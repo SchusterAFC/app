@@ -731,7 +731,7 @@ async function init(){
 function coll(){return col.collection(tab)}
 async function addRow(){
  const o={};let any=false;
- T[tab].c.forEach(([k,,ty],i)=>{const el=$("a"+i);if(!el&&ty!=="bool")return;let v=ty==="bool"?false:ty==="brand"&&el.value==="__other"?($("a"+i+"o").value||"").trim():el.value;if(ty==="number"||ty==="len")v=parseFloat(v)||0;if(ty==="tel")v=fmtPhone(v);if(ty!=="bool"&&v)any=true;o[k]=v});
+ T[tab].c.forEach(([k,,ty],i)=>{const el=$("a"+i);if(!el&&ty!=="bool")return;let v=ty==="bool"?false:ty==="brand"&&el.value==="__other"?($("a"+i+"o").value||"").trim():el.value;if(ty==="number"||ty==="len")v=parseFloat(v)||0;if(ty==="tel")v=fmtPhone(v);if(ty==="date"&&v&&!/^\d{4}-\d\d-\d\d$/.test(v))v=pdd(v,new Date().getFullYear());if(ty!=="bool"&&v)any=true;o[k]=v});
  if(tab==="stock"){const ce=$("acod");if(ce&&ce.value.trim())o.cod=ce.value.trim()}
  if(!String(o.nume||o.prenume||o.nick||"").trim()&&!(tab==="clients"&&String(o.cui||"").trim()))return;
  if(tab==="clients"&&o.cui&&!String(o.nume||"").trim())o.req=true;
@@ -1706,7 +1706,7 @@ function drawTours(){
  if(openT){$("add").style.display="none";$("tbl").style.display="none";drawPick();return}
  $("tbl").style.display="";$("tbl").classList.remove("flat");$("add").style.display="";
  const keys=["nume","cid","start","end"];
- $("add").innerHTML=cfg.c.map(([k,l,ty],i)=>keys.includes(k)?(ty==="client"?`<label>${l}<select id="a${i}">${clientOpts("")}</select></label>`:`<label>${l}<input id="a${i}" type="${ty}"></label>`):"").join("")+`<button class="btn" id="addb">+ Add event</button><button class="eq" id="evtpl" title="Download an Excel model to fill in">⬇ Excel template</button><button class="eq" id="evimp" title="Create an event from an Excel or CSV file">⬆ Import file</button><input type="file" id="evfile" accept=".xlsx,.csv,.txt,text/csv" style="display:none">`;
+ $("add").innerHTML=cfg.c.map(([k,l,ty],i)=>keys.includes(k)?(ty==="client"?`<label>${l}<select id="a${i}">${clientOpts("")}</select></label>`:`<label>${l}<input id="a${i}" ${ty==="date"?'type="text" placeholder="zz.ll.aaaa" autocomplete="off" inputmode="numeric"':`type="${ty}"`}></label>`):"").join("")+`<button class="btn" id="addb">+ Add event</button><button class="eq" id="evtpl" title="Download an Excel model to fill in">⬇ Excel template</button><button class="eq" id="evimp" title="Create an event from an Excel or CSV file">⬆ Import file</button><input type="file" id="evfile" accept=".xlsx,.csv,.txt,text/csv" style="display:none">`;
  $("evtpl").onclick=eventTemplate;$("evimp").onclick=()=>$("evfile").click();$("evfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importEventCsv(f)};
  $("addb").onclick=addRow;$("add").onkeydown=e=>{if(e.key==="Enter")addRow()};gateAdd("+ Add event");
  $("tbl").innerHTML=evList(true);
@@ -2335,8 +2335,8 @@ function drawDet(el,t){
  const F=[["nume","Event","text"],["cid","Client","client"],["start","Start date","date"],["end","End date","date"],["team","Team","text"],["fx","Manual factor (empty = auto)","number"]];
  const crewAll=[...new Set((t.conc||[]).flatMap(x=>crewArr(x.c)))];
  const teamBlk=`<label style="flex:1 1 100%">Team<div id="dtm" class="tmb">${crewAll.length?crewAll.map(n=>`<span class="chip">${esc(n)}</span>`).join(""):`<span style="color:var(--mut)">${t.team?esc(t.team):"No team assigned"}</span>`}<button type="button" class="btn" id="dset" title="Applies to all days of the event">👥 ${crewAll.length?"Change team":"Assign team"}</button></div></label>`;
- el.innerHTML=`<div class="card add dtc">${F.filter(f=>f[0]!=="team").map(([k,l,ty])=>ty==="client"?`<label>${l}<select data-k="${k}">${clientOpts(t[k])}</select></label>`:`<label>${l}<input data-k="${k}" type="${ty}" ${ty==="number"?'step="any"':""} value="${esc(t[k])}"></label>`).join("")}${teamBlk}</div><div class="note">Automatic factor: ${tdays(t)} days → ×${fac(tdays(t))}</div>`+detInc(t);
- el.querySelectorAll("input[data-k],select[data-k]").forEach(i=>i.onchange=()=>{const k=i.dataset.k;upd(t.id,k,i.type==="number"?(parseFloat(i.value)||0):i.value)});
+ el.innerHTML=`<div class="card add dtc">${F.filter(f=>f[0]!=="team").map(([k,l,ty])=>ty==="client"?`<label>${l}<select data-k="${k}">${clientOpts(t[k])}</select></label>`:`<label>${l}<input data-k="${k}" ${ty==="date"?`type="text" placeholder="zz.ll.aaaa" autocomplete="off" inputmode="numeric" value="${esc(fd(t[k]))}"`:`type="${ty}" ${ty==="number"?'step="any"':""} value="${esc(t[k])}"`}></label>`).join("")}${teamBlk}</div><div class="note">Automatic factor: ${tdays(t)} days → ×${fac(tdays(t))}</div>`+detInc(t);
+ el.querySelectorAll("input[data-k],select[data-k]").forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(k==="start"||k==="end"){const v=i.value.trim()?pdd(i.value,new Date().getFullYear()):"";if(i.value.trim()&&!v){notify("Invalid date. Use dd.mm.yyyy");i.value=fd(t[k]);return}upd(t.id,k,v);return}upd(t.id,k,i.type==="number"?(parseFloat(i.value)||0):i.value)});
  $("dset").onclick=e=>{e.preventDefault();openCrew($("dset"),crewAll,sel=>{const v=sel.join(", ");upd(t.id,"conc",(t.conc||[]).map(x=>({...x,c:v})))})};
 }
 function drawProg(el,t){
