@@ -413,6 +413,23 @@ html.axl body{zoom:1.16}
 html.axh body{--mut:var(--tx);--bd:color-mix(in srgb,var(--tx) 55%,transparent);font-weight:500}
 @media (pointer:coarse){.btn,.eq,.axs,.axa,.axr,#esw button,#axut button,.ipill,#gb,select{min-height:40px}td.x button,.fd>.x,.hce{min-width:38px;min-height:38px}#esw label,#esw .seg button{min-height:38px}.axck{min-height:36px}.axki{padding:13px 16px}}
 @media (max-width:640px){.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.axg{grid-template-columns:1fr}.axtitle{font-size:20px}#axsv{bottom:64px}.axbx{padding:14px}.axgr>span{width:100%}}
+
+.axseg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.axseg button{border:0;background:transparent;color:var(--tx);padding:8px 16px;font-size:13px;cursor:pointer;font-family:inherit}.axseg button+button{border-left:1px solid var(--bd)}.axseg button.on{background:var(--ac);color:var(--act);font-weight:700}
+.axdow{display:grid;grid-template-columns:repeat(7,1fr);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:0 0 6px}.axdow span{padding-left:6px}
+.axcal{border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--card)}
+.axw{position:relative;border-top:1px solid var(--bd)}.axw:first-child{border-top:0}
+.axwb{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}.axwb i{border-left:1px solid var(--bd)}.axwb i:first-child{border-left:0}.axwb i.o{background:rgba(127,127,127,.07)}
+.axwf{position:relative;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:24px;grid-auto-rows:26px;padding-bottom:6px;min-height:92px;row-gap:2px}
+.axn{font-size:12px;color:var(--mut);padding:4px 0 0 7px}.axn.o{opacity:.45}.axn.td{color:var(--act);font-weight:700}.axn.td::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--ac);margin:-3px 0 0 -6px;z-index:-1}.axn.td{position:relative;z-index:1}
+.axb{margin:0 3px;border:0;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 24%,transparent);color:var(--tx);border-radius:6px;font-size:12px;font-weight:600;text-align:left;padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-family:inherit;position:relative;z-index:1}
+.axb.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.axb.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.axb.cf{box-shadow:inset 0 0 0 1.5px #e5534b}
+.axtm{border-collapse:collapse;font-size:12px}.axtm th,.axtm td{border:1px solid var(--bd);padding:4px 5px;text-align:center;min-width:24px}.axtm td:first-child,.axtm th:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--card);padding:6px 10px}.axdot{display:inline-block;width:14px;height:14px;border-radius:4px}
+@media (max-width:640px){.axwf{min-height:70px}.axb{font-size:10.5px;padding:0 4px}.axn{padding-left:3px}}
+
+select.ost{border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:700;background:transparent;color:var(--tx);font-family:inherit}
+select.ost-sent{color:#4f8cff;border-color:#4f8cff}select.ost-accepted{color:#2fb67c;border-color:#2fb67c}select.ost-lost{color:#e5534b;border-color:#e5534b}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -730,7 +747,7 @@ async function del(id){
  else{data[tab]=data[tab].filter(x=>x.id!==id);lsSet(tab,data[tab]);draw()}
 }
 let sec=null,salesHome=false;
-const SECS={sales:{tabs:["stock","produse","offers","clients"]},rental:{tabs:["rental","tours","pay","invoice","clients"]}};
+const SECS={sales:{tabs:["stock","produse","offers","clients"]},rental:{tabs:["rental","tours","calendar","pay","invoice","clients"]}};
 const isCust=k=>typeof k==="string"&&k.startsWith("cust:");
 const custList=sc=>(cfgDoc("sech").custom||[]).filter(c=>c.sec===sc);
 const secTabs=sc=>{const h=(cfgDoc("sech").hidden||[]).concat(axGH());const a=SECS[sc].tabs.filter(k=>!h.includes(sc+":"+k));return [...a,...custList(sc).map(c=>"cust:"+c.id)]};
@@ -756,7 +773,7 @@ function drawNav(){
  $("side").innerHTML="";
  if(!sec){$("nav").innerHTML="";return}
  if(sec&&salesHome){$("nav").innerHTML='<button data-home="1" class="home">← Home</button>';$("nav").querySelector("button").onclick=goHome;return}
- const btns='<div class="fgm" style="flex:1 0 100%;margin:4px 0 0;grid-template-columns:repeat('+secTabs(sec).length+',minmax(0,1fr))">'+secTabs(sec).map(k=>{const on=(k==="produse"?(tab==="stock"&&prodMode):k==="stock"?(tab==="stock"&&!prodMode):(k===tab||(k==="pay"&&tab==="members")));const lb=isCust(k)?tabLbl(k,custName(k)):tabLbl(k,k==="invoice"?"Invoice":k==="produse"?"Products":k==="rental"?"Equipment":k==="offers"?"Offers":T[k].t);return `<button class="fd sm${on?" sel":""}" data-k="${k}"><span class="fi" style="color:var(--ac)">${tabIcon(k)?isvg(tabIcon(k)):(SEC_IC[k]||SEC_IC.stock)}</span><b>${lb}</b></button>`}).join("")+'</div>';
+ const btns='<div class="fgm" style="flex:1 0 100%;margin:4px 0 0;grid-template-columns:repeat('+secTabs(sec).length+',minmax(0,1fr))">'+secTabs(sec).map(k=>{const on=(k==="produse"?(tab==="stock"&&prodMode):k==="stock"?(tab==="stock"&&!prodMode):(k===tab||(k==="pay"&&tab==="members")));const lb=isCust(k)?tabLbl(k,custName(k)):tabLbl(k,k==="invoice"?"Invoice":k==="produse"?"Products":k==="rental"?"Equipment":k==="offers"?"Offers":k==="calendar"?"Calendar":T[k].t);return `<button class="fd sm${on?" sel":""}" data-k="${k}"><span class="fi" style="color:var(--ac)">${tabIcon(k)?isvg(tabIcon(k)):(SEC_IC[k]||SEC_IC.stock)}</span><b>${lb}</b></button>`}).join("")+'</div>';
  const home='<button data-home="1" class="home">← Home</button>'+('<button data-sh="1">← '+(sec==="sales"?"Sales":"Rental")+'</button>');
  if(side){$("nav").innerHTML="";$("side").innerHTML=home+'<div class="sl">'+esc(((typeof cfgDoc==="function"&&cfgDoc("home_"+sec).name)||(sec==="sales"?"Schuster AFC Sales":"Schuster AFC Rental")))+'</div>'+btns}
  else{$("nav").innerHTML=home+btns}
@@ -926,7 +943,7 @@ function drawOffers(){
  if(offOpen&&!o){offOpen=null}
  if(!o){
   const L=offList();
-  $("tbl").innerHTML=`<div class="ph selbar" style="margin-bottom:10px"><span class="sb" style="align-items:center"><input id="onn" placeholder="Offer name (internal, optional)" style="width:260px"><select id="onc" title="Client (optional)" style="max-width:260px">${clientOpts("").replace(">—<",">Client (optional)<")}</select><button class="btn" id="ona">+ New offer</button></span><span style="color:var(--mut);font-size:12px">Offers are saved automatically</span></div>`+(L.length?L.map(x=>{const c=offCalc(x);return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><b>${esc(x.name||"Offer")}</b><div style="color:var(--mut);font-size:13px">${esc(x.client||"")}${x.client&&x.date?" · ":""}${x.date?fd(x.date):""}</div></div><div style="min-width:110px;text-align:right"><b>${offMoney(c.tot)}</b><div style="color:var(--mut);font-size:12px">${(x.lines||[]).length} ${(x.lines||[]).length===1?"item":"items"}</div></div><button class="btn" data-open="${x.id}">Open</button><button class="eq" data-del="${x.id}" style="color:var(--dg)">× Delete</button></div>`}).join(""):'<div class="empty">No offers yet. Create the first one above.</div>');
+  $("tbl").innerHTML=`<div class="ph selbar" style="margin-bottom:10px"><span class="sb" style="align-items:center"><input id="onn" placeholder="Offer name (internal, optional)" style="width:260px"><select id="onc" title="Client (optional)" style="max-width:260px">${clientOpts("").replace(">—<",">Client (optional)<")}</select><button class="btn" id="ona">+ New offer</button></span><span style="color:var(--mut);font-size:12px">Offers are saved automatically</span></div>`+(L.length?L.map(x=>{const c=offCalc(x);return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><b>${esc(x.name||"Offer")}</b><div style="color:var(--mut);font-size:13px">${esc(x.client||"")}${x.client&&x.date?" · ":""}${x.date?fd(x.date):""}</div></div><div style="min-width:110px;text-align:right"><b>${offMoney(c.tot)}</b><div style="color:var(--mut);font-size:12px">${(x.lines||[]).length} ${(x.lines||[]).length===1?"item":"items"}</div></div><select data-ost="${x.id}" class="ost ost-${axSt(x)}" title="Offer status">${OST.map(([k,l])=>`<option value="${k}"${axSt(x)===k?" selected":""}>${l}</option>`).join("")}</select><button class="btn" data-open="${x.id}">Open</button><button class="eq" data-del="${x.id}" style="color:var(--dg)">× Delete</button></div>`}).join(""):'<div class="empty">No offers yet. Create the first one above.</div>');
   const mk=()=>{const cid=$("onc").value,c0=cid?(data.clients||[]).find(x=>x.id===cid):null;const v=$("onn").value.trim()||(c0&&c0.nume)||"New offer";const ad=c0?[c0.adr,c0.country&&c0.country!=="Romania"?c0.country:""].filter(Boolean).join(", "):"";const id="of_"+Date.now().toString(36);const t=new Date();offOpen=id;offHdc[id]=false;saveCfg(id,{name:v,created:Date.now(),by:"alex",disc:0,vat:21,lines:[],client:c0?c0.nume||"":"",cid:cid||"",addr:ad,attn:"",date:t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")})};
   $("ona").onclick=mk;$("onn").onkeydown=e=>{if(e.key==="Enter")mk()};
   $("tbl").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{offOpen=b.dataset.open;draw()});
@@ -953,7 +970,7 @@ function drawOffers(){
   +(termsOn?`<div style="${box}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="font-size:13px;margin-right:6px">Terms &amp; conditions</b>${tgl("termsOwn","Only for this offer",!!o.termsOwn)}<select id="otpl" style="width:auto;min-width:190px;height:34px"><option value="">Load a template…</option><option value="__model">Standard terms (English)</option><option value="__modelro">Termeni standard (Română)</option>${tps.map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join("")}</select><button class="eq" id="otsv" type="button" style="height:34px">Save as template</button>${o.termsOwn?`<button class="eq" id="otdf" type="button" style="height:34px">Use for all offers</button>`:""}${tps.length?`<button class="eq" id="otdl" type="button" style="height:34px">Delete template…</button>`:""}</div><textarea data-of="terms" rows="6" style="${ta}" placeholder="One point per line">${esc(tt)}</textarea></div>`:"")
   +(bankOn?(()=>{const ac=(cfgDoc("bank").accs||[]),cell="width:100%;box-sizing:border-box;height:34px;padding:0 10px;font:inherit;font-size:13px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)";return `<div style="${box}"><b style="font-size:13px">Bank accounts</b> <span style="font-size:12px;color:var(--mut)">saved once, used in every offer · up to 3 accounts</span><div style="display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,.8fr) minmax(200px,1.8fr);gap:6px 8px;margin-top:8px"><span style="font-size:11px;color:var(--mut)">Bank</span><span style="font-size:11px;color:var(--mut)">Account (e.g. EUR, RON)</span><span style="font-size:11px;color:var(--mut)">IBAN</span>${[0,1,2].map(i=>{const x=ac[i]||{};return ["bank","acc","iban"].map(f=>`<input data-ba="${i}:${f}" value="${esc(x[f]||"")}" placeholder="${f==="bank"?"e.g. Banca Transilvania":f==="acc"?"EUR":"RO00 XXXX …"}" style="${cell}">`).join("")}).join("")}</div>${!ac.length&&cfgDoc("bank").t?`<div style="font-size:12px;color:var(--mut);margin-top:8px">Old free-text details are still used until you fill an account above.</div>`:""}</div>`})():"")};
  const stockAll=(data.stock||[]),stock=stockAll.filter(r=>offSrc==="stock"?!r.fam:!!r.fam);
- $("tbl").innerHTML=`<div class="ph"><button class="eq bk" id="oback" title="Back">Back</button><button class="eq" id="oth" style="margin:0 auto;max-width:46%;display:flex;gap:8px;align-items:center" title="Show / hide offer details"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(o.name||o.client||"Offer").replace(/\s*\n\s*/g," "))}</b><span class="och${offHdc[offOpen]!==false?"":" up"}">▾</span></button><button class="btn" id="opdf">⬇ Download PDF</button></div>
+ $("tbl").innerHTML=`<div class="ph"><button class="eq bk" id="oback" title="Back">Back</button><button class="eq" id="oth" style="margin:0 auto;max-width:46%;display:flex;gap:8px;align-items:center" title="Show / hide offer details"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(o.name||o.client||"Offer").replace(/\s*\n\s*/g," "))}</b><span class="och${offHdc[offOpen]!==false?"":" up"}">▾</span></button><span style="display:flex;gap:8px;align-items:center"><select id="ost" class="ost ost-${axSt(o)}" title="Offer status">${OST.map(([k,l])=>`<option value="${k}"${axSt(o)===k?" selected":""}>${l}</option>`).join("")}</select><button class="eq" id="o2ev" title="Create an event from this offer (or open the linked one)">${o.evId&&(data.tours||[]).some(t=>t.id===o.evId)?"Open event":"→ Event"}</button></span><button class="btn" id="opdf">⬇ Download PDF</button></div>
 <div class="card"><div class="ohw${offHdc[offOpen]!==false?" c":""}" id="ohw"><div class="ohi"><div class="ohp"><div class="ogt">Offer</div><div class="og">${F("Offer name (internal)",0,inp("name",o.name))}${F("Project / subject (shown in PDF)",0,inp("proj",o.proj,"e.g. Audio-video installation"))}${F("Date",0,`<input data-of="date" placeholder="zz.ll.aaaa" value="${fd(o.date)}">`)}${F("Contact person",0,`<select id="oby"><option value="alex" ${o.by==="alex"||!o.by?"selected":""}>${esc(offPers({by:"alex"}).n)}${offPers({by:"alex"}).p?" · "+esc(offPers({by:"alex"}).p):""}</option><option value="sebastian" ${o.by==="sebastian"?"selected":""}>${esc(offPers({by:"sebastian"}).n)}${offPers({by:"sebastian"}).p?" · "+esc(offPers({by:"sebastian"}).p):""}</option>${offPeople().map(x=>`<option value="${x.id}" ${o.by===x.id?"selected":""}>${esc(x.n)}${x.p?" · "+esc(x.p):""}</option>`).join("")}${o.by==="other"?`<option value="other" selected>Other (custom)</option>`:""}<option value="__add">+ Add person…</option>${o.by!=="other"?`<option value="__edit">Edit selected person…</option>`:""}</select>`)}${o.by==="other"?F("Name",0,inp("oname",o.oname))+F("Phone",0,inp("ophone",o.ophone,"+40 …")):""}${F("Valid for (days)",0,`<input data-of="valid" type="number" step="1" min="0" value="${o.valid===undefined?15:+o.valid}">`)}</div>
 <div class="ogt">Client</div><div class="og">${F("Pick from Clients",0,`<select id="ocl">${clientOpts(o.cid||"")}</select>`)}${F("Company",0,`<textarea data-of="client" rows="1" placeholder="e.g. DOD EVENTS SRL (Enter = second line)">${esc(o.client||"")}</textarea>`)}${F("Attn (person)",0,inp("attn",o.attn,"e.g. Bogdan Dod"))}${F("Address (optional)",0,inp("addr",o.addr,"e.g. Str. Exemplu 1, Cluj-Napoca"))}${F("Postal code (optional)",0,inp("zip",o.zip,"e.g. 400001"))}</div>
 <div class="ogt">Pricing</div><div class="og">${F("Offer currency",0,`<select data-of="ocur"><option value="EUR"${(o.ocur||"EUR")==="EUR"?" selected":""}>EUR (€)</option><option value="RON"${o.ocur==="RON"?" selected":""}>RON (lei)</option></select>`)}${F("BNR rate (RON per 1 EUR)",0,`<span style="display:flex;gap:6px;align-items:center"><input data-of="fx" type="number" step="any" value="${o.fx?esc(o.fx):""}" placeholder="e.g. 4.97"><button class="eq" id="ofxb" type="button" style="white-space:nowrap">↻ BNR</button></span><span id="ofxd" style="font-size:11px">${o.fxd?"BNR "+fd(o.fxd):""}</span>`)}${F("Discount (%) for all items",0,`<input data-of="disc" type="number" step="any" min="0" max="100" value="${+o.disc||0}">`)}${F("VAT (%)",0,`<input data-of="vat" type="number" step="any" value="${o.vat===undefined?21:+o.vat}">`)}</div>
@@ -1077,7 +1094,7 @@ ${offSecs(o).map(secCard).join("")}<div style="padding:26px 0 18px;display:flex;
    const rev=Math.max(1,Math.floor(+vi.value)||1);let fn=ni.value.trim().replace(/[\\/:*?"<>|]+/g,"-")||fname(rev);if(!/\.pdf$/i.test(fn))fn+=".pdf";
    let fh=null;if(typeof window.showSaveFilePicker==="function"){try{fh=await window.showSaveFilePicker({suggestedName:fn,types:[{description:"PDF document",accept:{"application/pdf":[".pdf"]}}]})}catch(e){if(e&&e.name==="AbortError")return;fh=null}}
    ov.remove();$("opdf").disabled=true;$("opdf").textContent="Building PDF…";
-   try{const bytes=await offerPdf({...o,rev});if(fh){const w=await fh.createWritable();await w.write(bytes);await w.close();notify("Saved "+fh.name)}else await dl.save({filename:fn,data:bytes});sv({rev,dlHash:hs})}
+   try{const bytes=await offerPdf({...o,rev});if(fh){const w=await fh.createWritable();await w.write(bytes);await w.close();notify("Saved "+fh.name)}else await dl.save({filename:fn,data:bytes});sv({rev,dlHash:hs,...(axSt(o)==="draft"?{st:"sent"}:{})})}
    catch(e){if(!(e&&e.code==="declined"))notify("Could not build the PDF"+(e&&e.message?": "+e.message:""))}
    $("opdf").disabled=false;$("opdf").textContent="⬇ Download PDF"}};
 }
@@ -1235,10 +1252,10 @@ function drawSalesHome(){
  const IC=SEC_IC;
  const it=sec==="sales"
   ?[["stock","Stock",cnt(n1,"product","products")],["produse","Products","Catalog folders"],["offers","Offers",cnt(offList().length,"offer","offers")],["clients","Clients",cnt(nc,"client","clients")]]
-  :[["rental","Equipment",cnt(nr,"product","products")],["tours","Events",cnt(ne,"event","events")],["pay","Team",cnt(nm,"member","members")],["invoice","Invoice",""],["clients","Clients",cnt(nc,"client","clients")]];
+  :[["rental","Equipment",cnt(nr,"product","products")],["tours","Events",cnt(ne,"event","events")],["calendar","Calendar",""],["pay","Team",cnt(nm,"member","members")],["invoice","Invoice",""],["clients","Clients",cnt(nc,"client","clients")]];
  {const h=cfgDoc("sech").hidden||[];for(let i=it.length-1;i>=0;i--)if(h.includes(sec+":"+it[i][0]))it.splice(i,1);custList(sec).forEach(c=>{const nn=((cfgDoc("cf_"+c.id).rows)||[]).length;it.push(["cust:"+c.id,c.name,cnt(nn,"item","items")])})}
  const hidT=(cfgDoc("sech").hidden||[]).filter(x=>x.startsWith(sec+":")).map(x=>x.slice(sec.length+1));
- const BN={stock:"Stock",produse:"Products",offers:"Offers",clients:"Clients",rental:"Equipment",tours:"Events",pay:"Team",invoice:"Invoice"};
+ const BN={stock:"Stock",produse:"Products",offers:"Offers",clients:"Clients",rental:"Equipment",tours:"Events",pay:"Team",invoice:"Invoice",calendar:"Calendar"};
  $("tbl").innerHTML='<div class="ph selbar sfrow" style="margin-bottom:10px"><span class="sb" style="align-items:center"><input id="shn" placeholder="New folder name" style="width:260px"><button class="btn" id="sha">+ Add folder</button></span><span class="edh" style="color:var(--mut);font-size:12px">✎ name, icon, color · × delete</span></div>'+(hidT.length?'<div style="margin:0 0 10px;font-size:12.5px;color:var(--mut)">Hidden: '+hidT.map(k=>`<button class="eq shr" data-k="${k}" style="margin:0 4px">+ ${esc(tabLbl(k,BN[k]||k))}</button>`).join("")+'</div>':"")+'<div class="fg big">'+it.map(([k,l,sub])=>`<button class="fd big${tabCol(k)?" fcol":""}" data-k="${k}" style="${colAttr(tabCol(k)).slice(1)}"><span class="hce" data-ek="${k}" title="Name, icon, color" role="button">✎</span><span class="hce shd" data-dk="${k}" title="Delete folder" role="button" style="right:auto;left:12px;font-size:18px">×</span><span class="fi">${tabIcon(k)?isvg(tabIcon(k)):(IC[k]||IC.stock)}</span><b>${esc(tabLbl(k,l))}</b><small>${sub}</small></button>`).join("")+"</div>";
  $("tbl").querySelectorAll(".hce[data-ek]").forEach(x=>x.onclick=e=>{e.stopPropagation();e.preventDefault();const k=x.dataset.ek,d0=(it.find(z=>z[0]===k)||[])[1]||k,nmv=o=>o?{names:{...(cfgDoc("sech").names||{}),[k]:o}}:{};pickIcon(x,tabIcon(k)||"folder",(ic,pn)=>shSave({icons:{...(cfgDoc("sech").icons||{}),[k]:ic},...nmv(pn)}),{name:tabLbl(k,d0),fn:v=>shSave(nmv(v))},{val:tabCol(k),fn:(c,pn)=>{const co={...(cfgDoc("sech").colors||{})};if(c)co[k]=c;else delete co[k];shSave({colors:co,...nmv(pn)})}})});
  $("sha").onclick=()=>{const v=$("shn").value.trim();if(!v)return;if(it.some(z=>String(tabLbl(z[0],z[1])).toLowerCase()===v.toLowerCase())){notify("A folder with this name already exists");return}const d=cfgDoc("sech");shSave({custom:[...(d.custom||[]),{id:"c"+Date.now().toString(36),name:v,sec}]})};
@@ -1262,6 +1279,7 @@ function draw0(){
  if(tab==="offers"){drawOffers();return}
  if(isCust(tab)){drawCustom();return}
  if(tab==="invoice"){drawInvoicePage();return}
+ if(tab==="calendar"){drawCalendar();return}
  const cfg=T[tab];
  if(tab==="tours"){drawTours();return}
  if(tab==="pay"&&payM){drawPayments();return}
@@ -2452,13 +2470,14 @@ function axDash(){
  const cur=tours.filter(t=>t.start<=td&&(t.end||t.start)>=td).sort((a,b)=>a.start.localeCompare(b.start));
  const up=tours.filter(t=>t.start>td).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,6);
  const evRow=(t,tag)=>`<button type="button" class="axr" data-ev="${esc(t.id)}"><span><b>${esc(t.nume||"(no name)")}</b><small>${esc([cl(t),t.loc].filter(Boolean).join(" · "))}</small></span><span class="axd2">${tag||""}${axDm(t.start)}${t.end&&t.end!==t.start?" – "+axDm(t.end):""}</span></button>`;
- const offs=offList().filter(o=>!o.ans).slice(0,8);
+ const offs=offList().filter(o=>axSt(o)==="sent").slice(0,8),cfl=axConflicts();
  let inv=0,col=0,unp=[];(data.tours||[]).forEach(t=>{const x=axInc(t);inv+=x.inv;col+=x.col;if(x.inv-x.col>0.5)unp.push([t,x.inv-x.col])});unp.sort((a,b)=>b[1]-a[1]);
  const E=v=>fmt(v)+" EUR";
  const secBtn=["sales","rental"].filter(s=>secTabs(s).length).map(s=>`<button type="button" class="axs" data-s="${s}">${esc(nm[s])}</button>`).join("");
  let h=`<div class="axtop"><div class="axtitle">Overview<small>${axDm(td)}</small></div><div class="axsec">${secBtn}</div></div><div class="axg">`;
  if(!gh.includes("rental:tours"))h+=`<div class="card axc"><div class="axh">Today &amp; upcoming events</div>${cur.map(t=>evRow(t,"<em>Today</em> ")).join("")}${up.map(t=>evRow(t)).join("")}${cur.length||up.length?"":'<div class="axe">No events today or coming up.</div>'}</div>`;
- if(!gh.includes("sales:offers"))h+=`<div class="card axc"><div class="axh">Offers waiting for an answer</div>${offs.map(o=>`<div class="axr"><button type="button" class="axo" data-of="${esc(o.id)}"><b>${esc(o.name||"Offer")}</b><small>${esc([o.client,axDm(o.date)].filter(Boolean).join(" · "))}</small></button>${gu?"":`<button type="button" class="axa" data-ans="${esc(o.id)}" title="Mark as answered">Answered ✓</button>`}</div>`).join("")}${offs.length?"":'<div class="axe">All offers are answered.</div>'}</div>`;
+ if(!gh.includes("sales:offers"))h+=`<div class="card axc"><div class="axh">Offers waiting for an answer</div>${offs.map(o=>`<div class="axr"><button type="button" class="axo" data-of="${esc(o.id)}"><b>${esc(o.name||"Offer")}</b><small>${esc([o.client,axDm(o.date)].filter(Boolean).join(" · "))}</small></button>${gu?"":`<button type="button" class="axa" data-oacc="${esc(o.id)}" title="Mark as accepted">Accepted ✓</button><button type="button" class="axa" data-olost="${esc(o.id)}" title="Mark as lost">Lost</button>`}</div>`).join("")}${offs.length?"":'<div class="axe">No offers waiting. Offers become “Sent” when you download their PDF.</div>'}</div>`;
+ if(cfl.length&&!gh.includes("rental:calendar"))h+=`<div class="card axc"><div class="axh">Equipment conflicts</div>${cfl.slice(0,4).map(c=>`<button type="button" class="axr" data-cf="1"><span><b>${esc([c.r.brand,c.r.nume].filter(Boolean).join(" "))}</b><small>${esc(c.tours.map(t=>t.nume).join(" + "))}</small></span><span class="axd2 un">need ${c.need}, have ${c.have}</span></button>`).join("")}${cfl.length>4?`<div class="axe">+ ${cfl.length-4} more</div>`:""}</div>`;
  if(!np&&!gh.includes("rental:invoice"))h+=`<div class="card axc"><div class="axh">Invoiced &amp; unpaid</div><div class="axk"><div><small>Invoiced</small><b>${E(inv)}</b></div><div><small>Collected</small><b>${E(col)}</b></div><div class="un"><small>Unpaid</small><b>${E(inv-col)}</b></div></div>${unp.slice(0,5).map(([t,v])=>`<button type="button" class="axr" data-iv="${esc(t.id)}"><span><b>${esc(t.nume||"(no name)")}</b><small>${esc(cl(t))}</small></span><span class="axd2 un">${E(v)}</span></button>`).join("")}</div>`;
  $("tbl").innerHTML=h+"</div>";
  const T2=$("tbl");
@@ -2466,9 +2485,90 @@ function axDash(){
  T2.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>axGo("rental","tours",()=>{openT=b.dataset.ev;openM="det"}));
  T2.querySelectorAll("[data-iv]").forEach(b=>b.onclick=()=>axGo("rental","invoice",()=>{invOpen=b.dataset.iv}));
  T2.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>axGo("sales","offers",()=>{offOpen=b.dataset.of}));
- T2.querySelectorAll("[data-ans]").forEach(b=>b.onclick=()=>saveCfg(b.dataset.ans,{ans:true}));
+ T2.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{axCalV="equipment";axGo("rental","calendar")});
 }
 {const h0=drawHome;drawHome=function(){if(axHome()==="dash")axDash();else h0()}}
+/* ---- offer status, conflicts, calendar ---- */
+const OST=[["draft","Draft"],["sent","Sent"],["accepted","Accepted"],["lost","Lost"]];
+function axSt(o){return o.st||"draft"}
+SEC_IC.calendar='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="44" height="44"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg>';
+function axConflicts(){
+ const R=data.rental||[],T0=(data.tours||[]).filter(t=>t.start),out=[];
+ R.forEach(r=>{
+  const have=+r.qty||0,us=T0.filter(t=>+((t.items||{})[r.id])>0),seen=new Set();
+  us.forEach(a=>{
+   const d=a.start,act=us.filter(t=>t.start<=d&&(t.end||t.start)>=d),need=act.reduce((s,t)=>s+(+t.items[r.id]||0),0);
+   if(need>have){const key=act.map(t=>t.id).sort().join();if(seen.has(key))return;seen.add(key);
+    const from=act.reduce((m,t)=>t.start>m?t.start:m,"0"),to=act.reduce((m,t)=>{const e=t.end||t.start;return e<m?e:m},"9");
+    out.push({r,need,have,tours:act,from,to})}});
+ });
+ return out.sort((a,b)=>a.from.localeCompare(b.from));
+}
+async function axOfferToEvent(id){
+ const o=offList().find(x=>x.id===id);if(!o)return;
+ const ex=o.evId&&(data.tours||[]).find(t=>t.id===o.evId);
+ if(ex){axGo("rental","tours",()=>{openT=ex.id;openM="det"});return}
+ const doc={nume:String(o.proj||o.name||o.client||"Event").replace(/\s*\n\s*/g," "),cid:o.cid||"",offer:o.id};
+ let nid;
+ if(useDb){const r=await col.collection("tours").add(doc);nid=r.id;await new Promise(r=>setTimeout(r,600))}
+ else{nid="i"+Date.now()+Math.random().toString(36).slice(2,6);data.tours.push({id:nid,...doc});lsSet("tours",data.tours)}
+ await saveCfg(id,{evId:nid,st:"accepted"});
+ axToast("Event created from offer");axGo("rental","tours",()=>{openT=nid;openM="det"});
+}
+let axCalM=null,axCalV="events";
+const AXCOL=["#4f8cff","#2fb67c","#e08a1e","#b36bff","#7c83ff","#1fb5c9","#d4a017","#ef6fa5"];
+function axIcs(){
+ const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"),cn=id=>clientName(id);
+ const nx=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+1);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Schuster AFC//Events//EN","CALSCALE:GREGORIAN"];
+ (data.tours||[]).filter(t=>t.start).forEach(t=>{L.push("BEGIN:VEVENT","UID:"+t.id+"@schuster-afc","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;VALUE=DATE:"+t.start.replace(/-/g,""),"DTEND;VALUE=DATE:"+nx(t.end||t.start),"SUMMARY:"+e(t.nume||"Event"));if(t.loc)L.push("LOCATION:"+e(t.loc));if(t.cid)L.push("DESCRIPTION:"+e("Client: "+cn(t.cid)));L.push("END:VEVENT")});
+ L.push("END:VCALENDAR");return L.join("\r\n")+"\r\n";
+}
+async function axIcsSave(){
+ let dl=null;try{dl=await fbDl()}catch(e){}
+ if(!dl){notify("Download is not available here");return}
+ try{await dl.save({filename:"Schuster AFC events.ics",data:new TextEncoder().encode(axIcs())});axToast("Calendar exported")}catch(e){if(!(e&&e.code==="declined"))notify("Could not export")}
+}
+function drawCalendar(){
+ $("add").style.display="none";$("tbl").classList.add("flat");$("tbl").style.display="";$("pick").innerHTML="";$("note").textContent="";
+ const now=new Date();if(!axCalM)axCalM=[now.getFullYear(),now.getMonth()];
+ const [Y,M]=axCalM,pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),td=iso(now);
+ const MN=new Date(Y,M,1).toLocaleString("en-GB",{month:"long",year:"numeric"});
+ const tours=(data.tours||[]).filter(t=>t.start).sort((a,b)=>a.start.localeCompare(b.start)),conf=axConflicts(),cT=new Set();conf.forEach(c=>c.tours.forEach(t=>cT.add(t.id)));
+ const colOf=t=>AXCOL[Math.abs([...String(t.id)].reduce((a,ch)=>a+ch.charCodeAt(0),0))%AXCOL.length];
+ let body="";
+ if(axCalV==="events"){
+  const first=new Date(Y,M,1),off=(first.getDay()+6)%7,start=new Date(Y,M,1-off),weeks=Math.ceil((off+new Date(Y,M+1,0).getDate())/7);
+  body+='<div class="axdow">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span>${d}</span>`).join("")+'</div><div class="axcal">';
+  for(let w=0;w<weeks;w++){
+   const ws=new Date(start.getFullYear(),start.getMonth(),start.getDate()+w*7),we=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+6),a=iso(ws),b=iso(we);
+   const seg=tours.filter(t=>t.start<=b&&(t.end||t.start)>=a).map(t=>{const s=t.start<a?0:Math.round((new Date(t.start)-ws)/864e5),e=(t.end||t.start)>b?6:Math.round((new Date(t.end||t.start)-ws)/864e5);return{t,s,e,cl:t.start<a,cr:(t.end||t.start)>b}});
+   const lanes=[];seg.forEach(g=>{let l=0;while(lanes[l]&&lanes[l]>=g.s)l++;lanes[l]=g.e;g.l=l});
+   let cells="",nums="";
+   for(let d=0;d<7;d++){const dd=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+d),is=iso(dd);cells+=`<i class="${dd.getMonth()!==M?"o":""}"></i>`;nums+=`<span class="axn${is===td?" td":""}${dd.getMonth()!==M?" o":""}" style="grid-column:${d+1};grid-row:1">${dd.getDate()}</span>`}
+   body+=`<div class="axw"><div class="axwb">${cells}</div><div class="axwf">${nums}${seg.map(g=>`<button type="button" class="axb${cT.has(g.t.id)?" cf":""}${g.cl?" cl":""}${g.cr?" cr":""}" data-ev="${esc(g.t.id)}" title="${esc((g.t.nume||"")+" · "+axDm(g.t.start)+(g.t.end&&g.t.end!==g.t.start?" – "+axDm(g.t.end):"")+(cT.has(g.t.id)?" · equipment conflict":""))}" style="grid-column:${g.s+1}/${g.e+2};grid-row:${g.l+2};--c:${colOf(g.t)}">${esc(g.t.nume||"(no name)")}</button>`).join("")}</div></div>`}
+  body+='</div>';
+ }else if(axCalV==="team"){
+  const days=new Date(Y,M+1,0).getDate(),P=new Map(),pre=Y+"-"+pad(M+1)+"-";
+  tours.forEach(t=>(t.conc||[]).forEach(x=>{if(!x.d||!x.d.startsWith(pre))return;crewArr(x.c).forEach(n=>{if(!P.has(n))P.set(n,{});const m=P.get(n),d=+x.d.slice(8);(m[d]=m[d]||[]).push(t)})}));
+  const names=[...P.keys()].sort((a,b)=>a.localeCompare(b));
+  body+=names.length?`<div class="wrap" style="overflow-x:auto"><table class="axtm"><thead><tr><th>Person</th>${Array.from({length:days},(_,i)=>`<th>${i+1}</th>`).join("")}</tr></thead><tbody>${names.map(n=>`<tr><td>${esc(n)}</td>${Array.from({length:days},(_,i)=>{const L=P.get(n)[i+1]||[],u=[...new Set(L.map(t=>t.id))];return u.length?`<td title="${esc(L.map(t=>t.nume).join(" + "))}" class="${u.length>1?"dbl":""}">${u.length>1?'<b style="color:#e5534b">!</b>':`<span class="axdot" style="background:${colOf(L[0])}"></span>`}</td>`:"<td></td>"}).join("")}</tr>`).join("")}</tbody></table></div><div class="axe" style="margin-top:8px">A red “!” means the same person is on two events that day. Hover a dot to see the event.</div>`:'<div class="empty">Nobody is scheduled this month.</div>';
+ }else{
+  body+=conf.length?conf.map(c=>`<div class="card axc"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="font-size:15px">${esc([c.r.brand,c.r.nume].filter(Boolean).join(" "))}</b><span style="color:#e5534b;font-weight:700">need ${c.need}, have ${c.have} (short ${c.need-c.have})</span><span style="color:var(--mut)">${axDm(c.from)}${c.to!==c.from?" – "+axDm(c.to):""}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${c.tours.map(t=>`<button type="button" class="axs" data-ev="${esc(t.id)}" style="padding:5px 10px;font-size:13px">${esc(t.nume||"(no name)")} · ${+(t.items||{})[c.r.id]} pcs</button>`).join("")}</div></div>`).join(""):'<div class="empty">No equipment conflicts. Every event has what it needs.</div>';
+ }
+ const tb=[["events","Events"],["team","Team"],["equipment","Equipment"+(conf.length?" ("+conf.length+")":"")]];
+ $("tbl").innerHTML=`<div class="axtop"><div class="axtitle">${axCalV==="equipment"?"Equipment conflicts":esc(MN)}<small>${tours.length} events</small></div><div class="axsec">${axCalV==="equipment"?"":'<button type="button" class="axs" id="axcp">‹</button><button type="button" class="axs" id="axct">Today</button><button type="button" class="axs" id="axcn">›</button>'}<button type="button" class="axs" id="axcics" title="Add the events to Google / Apple / Outlook calendar">⬇ .ics</button></div></div><div class="axseg">${tb.map(([k,l])=>`<button type="button" class="${axCalV===k?"on":""}" data-cv="${k}">${l}</button>`).join("")}</div>${body}`;
+ const T2=$("tbl");
+ T2.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{axCalV=b.dataset.cv;drawCalendar()});
+ T2.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>axGo("rental","tours",()=>{openT=b.dataset.ev;openM="det"}));
+ const mv=n=>{const d=new Date(Y,M+n,1);axCalM=[d.getFullYear(),d.getMonth()];drawCalendar()};
+ if($("axcp")){$("axcp").onclick=()=>mv(-1);$("axcn").onclick=()=>mv(1);$("axct").onclick=()=>{axCalM=null;drawCalendar()}}
+ $("axcics").onclick=axIcsSave;
+}
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset)return;if(t.id==="ost"&&offOpen)saveCfg(offOpen,{st:t.value});if(t.dataset.ost)saveCfg(t.dataset.ost,{st:t.value})});
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest("#o2ev")&&offOpen){axOfferToEvent(offOpen);return}
+ const a=t.closest("[data-oacc]");if(a){saveCfg(a.dataset.oacc,{st:"accepted"});return}const l=t.closest("[data-olost]");if(l){saveCfg(l.dataset.olost,{st:"lost"});return}});
+
 /* ---- search palette (Ctrl/Cmd+K) ---- */
 let axKo=null;
 function axKc(){if(axKo){axKo.remove();axKo=null}}
@@ -2508,7 +2608,7 @@ service cloud.firestore {
 }`}
 function axRoles(){
  const g=axG(),hid=g.hide||[];
- const GRP=[["Sales",[["sales:stock","Stock"],["sales:produse","Products"],["sales:offers","Offers"],["sales:clients","Clients"]]],["Rental",[["rental:rental","Equipment"],["rental:tours","Events"],["rental:pay","Team"],["rental:invoice","Invoice"],["rental:clients","Clients"]]]];
+ const GRP=[["Sales",[["sales:stock","Stock"],["sales:produse","Products"],["sales:offers","Offers"],["sales:clients","Clients"]]],["Rental",[["rental:rental","Equipment"],["rental:tours","Events"],["rental:calendar","Calendar"],["rental:pay","Team"],["rental:invoice","Invoice"],["rental:clients","Clients"]]]];
  const em=a=>(a||[]).join("\n");
  const ov=axOv(`<div style="font-weight:700;font-size:17px;margin-bottom:4px">Users &amp; roles</div>
  <div class="axnote">Sign-in is with Google. Add the exact email addresses below (one per line).</div>
