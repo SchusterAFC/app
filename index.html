@@ -491,12 +491,31 @@ async function fbStart(){
  try{
   firebase.initializeApp(FB_CFG);
   const auth=firebase.auth();
+  let rdErr="";
+  if(/[#&]id_token=/.test(location.hash)){
+   try{const p=new URLSearchParams(location.hash.slice(1)),t=p.get("id_token"),st=p.get("state");
+    history.replaceState(null,"",location.pathname+location.search);
+    const nn=localStorage.getItem("fb_nonce"),pl=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+    if(!nn||pl.nonce!==nn||st!==localStorage.getItem("fb_state"))throw new Error("Sign-in check failed (state/nonce). Try again.");
+    localStorage.removeItem("fb_nonce");localStorage.removeItem("fb_state");
+    await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));
+   }catch(e){rdErr=(e&&e.message)||String(e)}
+  }
   try{await auth.getRedirectResult()}catch(e){console.error(e)}
   let user=await new Promise(res=>{const u=auth.onAuthStateChanged(x=>{u();res(x)})});
   while(!user){
    await new Promise(done=>{
-    const o=fbOverlay('<h2>Schuster AFC Integrated Systems</h2><p>Sign in with your Google account to continue.</p><div id="fbgis" style="display:flex;justify-content:center;margin:12px 0;min-height:44px"></div><button id="fbg" type="button">Sign in with Google</button><button id="fbalt" type="button" class="sec" style="display:none;margin-top:8px">Trouble signing in? Use popup sign-in</button><div class="er" id="fber"></div>');
+    const o=fbOverlay('<h2>Schuster AFC Integrated Systems</h2><p>Sign in with your Google account to continue.</p><div id="fbgis" style="display:flex;justify-content:center;margin:12px 0;min-height:44px"></div><button id="fbrd" type="button">Sign in with Google</button><button id="fbg" type="button" class="sec" style="display:none">Sign in with Google (popup)</button><button id="fbalt" type="button" class="sec" style="display:none;margin-top:8px">Trouble signing in? Use popup sign-in</button><div class="er" id="fber"></div>');
     fbGis(o,auth,u=>{user=u;done()});
+    {const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+     const rd=o.querySelector("#fbrd");
+     if(!isIOS)rd.style.display="none";
+     if(isIOS){o.querySelector("#fbgis").style.display="none"}
+     if(rdErr)o.querySelector("#fber").textContent="Sign-in failed: "+rdErr;
+     rd.onclick=()=>{const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,"0")).join("");
+      const nonce=rnd(16),state=rnd(16);localStorage.setItem("fb_nonce",nonce);localStorage.setItem("fb_state",state);
+      const q=new URLSearchParams({client_id:GIS_ID,redirect_uri:location.origin+location.pathname,response_type:"id_token",scope:"openid email profile",nonce,state,prompt:"select_account"});
+      location.href="https://accounts.google.com/o/oauth2/v2/auth?"+q}}
     const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)|Messenger/i.test(navigator.userAgent);
     if(inApp)o.querySelector("#fber").textContent="This looks like an in-app browser (WhatsApp, Facebook…). If sign-in fails, open this page in Safari or Chrome.";
     o.querySelector("#fbg").onclick=async()=>{const pr=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(pr);user=auth.currentUser;done()}catch(e){const c=e&&e.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"){o.querySelector("#fber").textContent="";return}if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"){o.querySelector("#fber").textContent="Popup blocked, redirecting to Google…";try{await auth.signInWithRedirect(pr);return}catch(e2){e=e2}}o.querySelector("#fber").textContent="Sign-in failed: "+((e&&e.message)||e)+" — open this page in Safari or Chrome (not inside WhatsApp/other apps)."}}
