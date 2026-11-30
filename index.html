@@ -1137,6 +1137,7 @@ ${offSecs(o).map(secCard).join("")}<div style="padding:26px 0 18px;display:flex;
  $("tbl").querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{if(offSrc!==b.dataset.src){offQ="";offB="";offFo=""}offSrc=b.dataset.src;draw()});
  $("omad").onclick=()=>{const b=$("omb").value.trim(),m=$("omm").value.trim();const dd=$("omd").value.trim();if(!b&&!m&&!dd){notify("Enter a brand, a model or a description");return}setL([...lines,{sec:actSec(),brand:b,model:m,desc:dd,qty:+$("omq").value||1,price:+$("omp").value||0}])};
  $("opdf").onclick=async()=>{
+  try{if($("tbl").querySelector("tr[data-j]"))o.lines=readLines()}catch(e){}
   const dl=await fbDl();if(!dl){notify("Download is not available here");return}
   const ref=(+o.created||Date.now()).toString(36).slice(-4).toUpperCase(),dd=o.date||new Date().toISOString().slice(0,10);
   const sig=JSON.stringify([o.secs,(o.lines||[]).map(({cost,...x})=>x),o.disc,o.vat,o.vatCalc,o.client,o.attn,o.addr,o.zip,o.proj,o.sign,o.terms,o.termsOwn,cfgDoc("termsdef").t,cfgDoc("termsdef_ro").t,o.termsOn,o.bankOn,o.accOn,o.ronOn,o.plang,JSON.stringify(bankAccs()),o.date,o.by,o.oname,o.ophone,o.note,o.valid,o.ocur,o.fx,offLogos(o)]);let hh=0;for(let i=0;i<sig.length;i++)hh=(hh*31+sig.charCodeAt(i))|0;const hs=String(hh);
