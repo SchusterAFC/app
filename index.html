@@ -1166,9 +1166,9 @@ async function offerPdf(o){
  const MK="ăĂșȘțȚşŞţŢ",BASE={"ă":"a","Ă":"A","ș":"s","ş":"s","Ș":"S","Ş":"S","ț":"t","ţ":"t","Ț":"T","Ţ":"T"};
  const clean=s=>String(s==null?"":s).normalize("NFC").replace(/[\u2013\u2014]/g,"-").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x09\x0a\x20-\x7e\xa0-\xff€ăĂșȘțȚşŞţŢ]/g,"");
  const base=s=>clean(s).replace(/[ăĂșȘțȚşŞţŢ]/g,ch=>BASE[ch]);
- const wrap=(txt,font,size,maxW)=>{const out=[];clean(txt).split(/\r?\n/).forEach(par=>{let cur="";par.split(/\s+/).filter(Boolean).forEach(w=>{const t=cur?cur+" "+w:w;if(font.widthOfTextAtSize(base(t),size)<=maxW)cur=t;else{if(cur)out.push(cur);cur=w}});out.push(cur)});return out};
+ const wrap=(txt,font,size,maxW)=>{const out=[];clean(txt).split(/\r?\n/).forEach(par=>{let cur="";par.split(/\s+/).filter(Boolean).forEach(w=>{const t=cur?cur+" "+w:w;if(mw(t,font,size)<=maxW)cur=t;else{if(cur)out.push(cur);cur=w}});out.push(cur)});return out};
  const hasD=c.any;const dlab=c.uni!==null?c.uni+"% Discount":"Discount";
-const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:32,desc:281,qty:52,unit:72,total:74};
+const baseW=hasD?{pos:26,desc:213,qty:38,unit:58,disc:58,dnet:58,total:60}:{pos:32,desc:281,qty:52,unit:72,total:74};
  const defLab={pos:"Pos.",desc:"Description",qty:"Quantity",unit:"Unit Price",disc:dlab,dnet:"Discounted Price",total:"Total Price"},alg={pos:"c",desc:"l",qty:"c",unit:"r",disc:"r",dnet:"r",total:"r"};
  let cols=[],xs=[];
  const setCols=sc=>{const cf=(sc&&sc.cols)||{};const ks=Object.keys(baseW),keep=ks.filter(k=>k==="desc"||k==="total"||!(cf[k]&&cf[k].hide));let extra=0;ks.forEach(k=>{if(!keep.includes(k))extra+=baseW[k]});cols=keep.map(k=>[(cf[k]&&String(cf[k].label||"").trim())||defLab[k],baseW[k]+(k==="desc"?extra:0),alg[k],k]);xs=[];let ax=M;cols.forEach(k=>{xs.push(ax);ax+=k[1]})};
@@ -1179,6 +1179,8 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
    if(b==="a"||b==="A"){const r=s*.15,y0=y+s*(up?.74:.54)+r*.3;page.drawSvgPath("M "+(-r)+" 0 Q 0 "+(r*1.5)+" "+r+" 0",{x:cx,y:y0+r,borderWidth:s*.075,borderColor:c0,borderLineCap:1})}
    else{page.drawLine({start:{x:cx+s*.025,y:y-s*.04},end:{x:cx-s*.025,y:y-s*.15},thickness:s*.085,color:c0,lineCap:1})}}};
  const wd=(t,f,s)=>f.widthOfTextAtSize(base(t),s);
+ const STK=/^b-?stock$/i,mw=(t,f,sz)=>{if(f!==B)return f.widthOfTextAtSize(base(t),sz);let w=0;String(t).split(" ").forEach((x,i)=>{if(i)w+=B.widthOfTextAtSize(" ",sz);w+=(STK.test(x)?F:B).widthOfTextAtSize(base(x),sz)});return w};
+ const TM=(t,x,y,sz,col)=>{String(t).split(" ").forEach((w,i)=>{const f=STK.test(w)?F:B;if(i){T(" ",x,y,B,sz,col);x+=B.widthOfTextAtSize(" ",sz)}T(w,x,y,f,sz,col);x+=f.widthOfTextAtSize(base(w),sz)})};
  const TR=(t,xr,y,f,s,col)=>T(t,xr-wd(t,f,s),y,f,s,col);
  const TC=(t,x0,w,y,f,s,col)=>T(t,x0+(w-wd(t,f,s))/2,y,f,s,col);
  const rect=(x,y,w,h,col)=>page.drawRectangle({x,y,width:w,height:h,color:col});
@@ -1222,7 +1224,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
  CONT=multi?clean(sc.name||"Items"):"";setCols(sc);
  if(multi&&drawn>0&&sc.np!==false&&y<NEXT-4){newPage(true);drawn=0}
  {const DI0=ci("desc"),DW0=cols[DI0][1],cf0=sc.cols||{},sB=!(cf0.brand&&cf0.brand.hide),sM=!(cf0.model&&cf0.model.hide);
-  const rhf=l=>{const onlyD=!sB&&!sM,dsc=l.desc?wrap(l.desc,F,onlyD?10:8.5,DW0-18):[];const hasB=sB&&!!clean(l.brand||""),bW=hasB?wd(clean(l.brand),B,9)+7:0;let mdl=l.model&&sM?wrap(l.model,B,9.5,DW0-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],B,9.5)<=DW0-18){inl=true;mdl=wrap(l.model,B,9.5,DW0-18-bW)}const nb=(hasB&&!inl?1:0)+mdl.length;return Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13)};
+  const rhf=l=>{const onlyD=!sB&&!sM,dsc=l.desc?wrap(l.desc,F,onlyD?10:8.5,DW0-18):[];const hasB=sB&&!!clean(l.brand||""),bW=hasB?wd(clean(l.brand),B,9)+7:0;let mdl=l.model&&sM?wrap(l.model,B,9.5,DW0-18):[];let inl=false;if(hasB&&mdl.length&&bW+mw(mdl[0],B,9.5)<=DW0-18){inl=true;mdl=wrap(l.model,B,9.5,DW0-18-bW)}const nb=(hasB&&!inl?1:0)+mdl.length;return Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13)};
   const isLast0=sc===LASTSC,NT0=(hasD?150:118)+30,sub0=(SC.length>1&&sc.sdOn&&+sc.sd>0)?80:0;
   const blk=(multi?(drawn?56:0)+40:0)+30+sl.reduce((a,l)=>a+rhf(l),0)+sub0+(isLast0?NT0:0),cap=NEXT-78;
   if((pages.length>1||drawn>0)&&y-blk<78&&y<NEXT-4&&blk<=cap*(isLast0?.88:.6)){newPage(true);drawn=0}}
@@ -1231,7 +1233,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
  const DI=ci("desc"),DW=cols[DI][1],cfg=sc.cols||{},showB=!(cfg.brand&&cfg.brand.hide),showM=!(cfg.model&&cfg.model.hide);
  sl.forEach((l,j)=>{
   const onlyD=!showB&&!showM,dsc=l.desc?wrap(l.desc,F,onlyD?10:8.5,DW-18):[];
-  const hasB=showB&&!!clean(l.brand||""),bT=hasB?clean(l.brand):"",bW=hasB?wd(bT,B,9)+7:0;let mdl=l.model&&showM?wrap(l.model,B,9.5,DW-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],B,9.5)<=DW-18){inl=true;const rest=wrap(l.model,B,9.5,DW-18-bW);mdl=rest}
+  const hasB=showB&&!!clean(l.brand||""),bT=hasB?clean(l.brand):"",bW=hasB?wd(bT,B,9)+7:0;let mdl=l.model&&showM?wrap(l.model,B,9.5,DW-18):[];let inl=false;if(hasB&&mdl.length&&bW+mw(mdl[0],B,9.5)<=DW-18){inl=true;const rest=wrap(l.model,B,9.5,DW-18-bW);mdl=rest}
   const nb=(hasB&&!inl?1:0)+mdl.length;
   const rh=Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13);
   {const isLast=sc===LASTSC,n0=sl.length,NT=(hasD?150:118)+30+(SC.length>1&&sc.sdOn&&+sc.sd>0?70:0),res=isLast&&n0>1?(j===n0-1?NT-30:j===n0-2?NT+18:0):0;if(y-rh-res<78)newPage()}
@@ -1240,7 +1242,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
   {const k=ci("pos");if(k>=0)TC(String(j+1),xs[k],cols[k][1],ty,F,9,MUT)}
   let ly=y-17;
   if(hasB){T(bT,xs[DI]+8,ly,B,9,INK);if(!inl)ly-=13}
-  mdl.forEach((t,i)=>{T(t,xs[DI]+8+(inl&&i===0?bW:0),ly,B,9.5,INK);ly-=13});
+  mdl.forEach((t,i)=>{TM(t,xs[DI]+8+(inl&&i===0?bW:0),ly,9.5,INK);ly-=13});
   if(dsc.length){ly-=-1;dsc.forEach(t=>{T(t,xs[DI]+8,ly,F,onlyD?10:8.5,onlyD?INK:MUT);ly-=onlyD?13.5:11.5})}
   const q=+l.qty||0,u=offLp(l,o),zero=!(offLp(l,o)>0),pc=offLd(l,c.d),net=u-u*pc/100,last=cols.length-1;
   {const R=k=>{const n=ci(k);return n<0?null:xs[n]+cols[n][1]-8},n=ci("qty");if(n>=0){const un=clean(l.unit||"");TC(String(q),xs[n],cols[n][1],un?ty+3:ty,F,9);if(un){const u1=wrap(un,F,7.5,cols[n][1]-4)[0]||"";TC(u1,xs[n],cols[n][1],ty-7,F,7.5,MUT)}}
