@@ -1165,7 +1165,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
  const hline=(y,col,th,x0,x1)=>page.drawLine({start:{x:x0===undefined?M:x0,y},end:{x:x1===undefined?M+CW:x1,y},thickness:th||.6,color:col||LINE});
  // ---- hero band
  const SOFT=rgb(.80,.82,.88),GOLD=SOFT;const BH=144;rect(0,H-BH,W,BH,NAVY);rect(0,H-BH-3,W,3,GOLD);
- {let tx=M;"OFFER".split("").forEach(ch=>{T(ch,tx,H-70,F,28,WHITE);tx+=wd(ch,F,28)+9})}
+ {let tx=M;"OFFER".split("").forEach(ch=>{T(ch,tx,H-70,F,28,WHITE);tx+=wd(ch,F,28)+4})}
  rect(M,H-84,46,1.6,GOLD);
  const refc=(+o.created||0).toString(36).slice(-4).toUpperCase();
  let my=H-106;
@@ -1201,7 +1201,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
  CONT=multi?clean(sc.name||"Items"):"";setCols(sc);
  if(multi&&drawn>0&&sc.np!==false&&y<NEXT-4){newPage(true);drawn=0}
  {const DI0=ci("desc"),DW0=cols[DI0][1],cf0=sc.cols||{},sB=!(cf0.brand&&cf0.brand.hide),sM=!(cf0.model&&cf0.model.hide);
-  const rhf=l=>{const onlyD=!sB&&!sM,dsc=l.desc?wrap(l.desc,F,onlyD?10:8.5,DW0-18):[];const hasB=sB&&!!clean(l.brand||""),bW=hasB?wd(clean(l.brand).toUpperCase(),B,9)+7:0;let mdl=l.model&&sM?wrap(l.model,F,9.5,DW0-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],F,9.5)<=DW0-18){inl=true;mdl=wrap(l.model,F,9.5,DW0-18-bW)}const nb=(hasB&&!inl?1:0)+mdl.length;return Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13)};
+  const rhf=l=>{const onlyD=!sB&&!sM,dsc=l.desc?wrap(l.desc,F,onlyD?10:8.5,DW0-18):[];const hasB=sB&&!!clean(l.brand||""),bW=hasB?wd(clean(l.brand),B,9)+7:0;let mdl=l.model&&sM?wrap(l.model,B,9.5,DW0-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],B,9.5)<=DW0-18){inl=true;mdl=wrap(l.model,B,9.5,DW0-18-bW)}const nb=(hasB&&!inl?1:0)+mdl.length;return Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13)};
   const isLast0=sc===LASTSC,NT0=(hasD?150:118)+30,sub0=(SC.length>1&&sc.sdOn&&+sc.sd>0)?80:0;
   const blk=(multi?(drawn?56:0)+40:0)+30+sl.reduce((a,l)=>a+rhf(l),0)+sub0+(isLast0?NT0:0),cap=NEXT-78;
   if((pages.length>1||drawn>0)&&y-blk<78&&y<NEXT-4&&blk<=cap*(isLast0?.88:.6)){newPage(true);drawn=0}}
@@ -1210,7 +1210,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
  const DI=ci("desc"),DW=cols[DI][1],cfg=sc.cols||{},showB=!(cfg.brand&&cfg.brand.hide),showM=!(cfg.model&&cfg.model.hide);
  sl.forEach((l,j)=>{
   const onlyD=!showB&&!showM,dsc=l.desc?wrap(l.desc,F,onlyD?10:8.5,DW-18):[];
-  const hasB=showB&&!!clean(l.brand||""),bT=hasB?clean(l.brand).toUpperCase():"",bW=hasB?wd(bT,B,9)+7:0;let mdl=l.model&&showM?wrap(l.model,F,9.5,DW-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],F,9.5)<=DW-18){inl=true;const rest=wrap(l.model,F,9.5,DW-18-bW);mdl=rest}
+  const hasB=showB&&!!clean(l.brand||""),bT=hasB?clean(l.brand):"",bW=hasB?wd(bT,B,9)+7:0;let mdl=l.model&&showM?wrap(l.model,B,9.5,DW-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],B,9.5)<=DW-18){inl=true;const rest=wrap(l.model,B,9.5,DW-18-bW);mdl=rest}
   const nb=(hasB&&!inl?1:0)+mdl.length;
   const rh=Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13);
   {const isLast=sc===LASTSC,n0=sl.length,NT=(hasD?150:118)+30+(SC.length>1&&sc.sdOn&&+sc.sd>0?70:0),res=isLast&&n0>1?(j===n0-1?NT:j===n0-2?NT+48:0):0;if(y-rh-res<78)newPage()}
@@ -1219,7 +1219,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
   {const k=ci("pos");if(k>=0)TC(String(j+1),xs[k],cols[k][1],ty,F,9,MUT)}
   let ly=y-17;
   if(hasB){T(bT,xs[DI]+8,ly,B,9,NAVY);if(!inl)ly-=13}
-  mdl.forEach((t,i)=>{T(t,xs[DI]+8+(inl&&i===0?bW:0),ly,F,9.5,INK);ly-=13});
+  mdl.forEach((t,i)=>{T(t,xs[DI]+8+(inl&&i===0?bW:0),ly,B,9.5,INK);ly-=13});
   if(dsc.length){ly-=-1;dsc.forEach(t=>{T(t,xs[DI]+8,ly,F,onlyD?10:8.5,onlyD?INK:MUT);ly-=onlyD?13.5:11.5})}
   const q=+l.qty||0,u=offLp(l,o),zero=!(offLp(l,o)>0),pc=offLd(l,c.d),net=u-u*pc/100,last=cols.length-1;
   {const R=k=>{const n=ci(k);return n<0?null:xs[n]+cols[n][1]-8},n=ci("qty");if(n>=0){const un=clean(l.unit||"");TC(String(q),xs[n],cols[n][1],un?ty+3:ty,F,9);if(un){const u1=wrap(un,F,7.5,cols[n][1]-4)[0]||"";TC(u1,xs[n],cols[n][1],ty-7,F,7.5,MUT)}}
