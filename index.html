@@ -1218,7 +1218,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
   const ty=y-17;
   {const k=ci("pos");if(k>=0)TC(String(j+1),xs[k],cols[k][1],ty,F,9,MUT)}
   let ly=y-17;
-  if(hasB){T(bT,xs[DI]+8,ly,B,9,NAVY);if(!inl)ly-=13}
+  if(hasB){T(bT,xs[DI]+8,ly,B,9,INK);if(!inl)ly-=13}
   mdl.forEach((t,i)=>{T(t,xs[DI]+8+(inl&&i===0?bW:0),ly,B,9.5,INK);ly-=13});
   if(dsc.length){ly-=-1;dsc.forEach(t=>{T(t,xs[DI]+8,ly,F,onlyD?10:8.5,onlyD?INK:MUT);ly-=onlyD?13.5:11.5})}
   const q=+l.qty||0,u=offLp(l,o),zero=!(offLp(l,o)>0),pc=offLd(l,c.d),net=u-u*pc/100,last=cols.length-1;
