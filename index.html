@@ -524,6 +524,7 @@ async function fbStart(){
   const o=document.getElementById("fbl");if(o)o.remove();
   window.fbUser=user;window.CUR_EMAIL=String(user.email||'').toLowerCase();
   const fs=firebase.firestore();
+  try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){console.error(e)}
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   return fs;
  }catch(e){console.error(e);fbOverlay('<h2>Error</h2><p></p><button id="fbr" type="button">Reload</button>').querySelector("p").textContent=String((e&&e.message)||e);document.getElementById("fbr").onclick=()=>location.reload();await new Promise(()=>{})}
@@ -2440,7 +2441,7 @@ const axDm=d=>d?String(d).split("-").reverse().join("."):"";
 /* ---- saving indicator ---- */
 let axSvT=0,axPend=0;
 function axSv(t,bad){let e=$("axsv");if(!e){e=document.createElement("div");e.id="axsv";e.setAttribute("aria-live","polite");document.body.appendChild(e)}e.textContent=t;e.className=bad?"bad on":"on";clearTimeout(axSvT);if(t!=="Saving…")axSvT=setTimeout(()=>e.classList.remove("on"),bad?5000:1500)}
-const axTrack=p=>{axPend++;axSv("Saving…");return Promise.resolve(p).then(r=>{axPend--;if(!axPend)axSv("Saved ✓");return r},e=>{axPend--;axSv("Not saved",true);throw e})};
+const axTrack=p=>{axPend++;axSv("Saving…");const slow=setTimeout(()=>{if(axPend)axSv("Waiting for connection…")},8000);return Promise.resolve(p).finally(()=>clearTimeout(slow)).then(r=>{axPend--;if(!axPend)axSv("Saved ✓");return r},e=>{axPend--;axSv("Not saved",true);throw e})};
 {const o=lsSet;lsSet=function(k,v){o(k,v);axSv("Saved ✓")}}
 /* ---- undo ---- */
 let axRec=null,axUn=[],axUt=0;
