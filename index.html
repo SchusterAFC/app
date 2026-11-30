@@ -1232,7 +1232,7 @@ const baseW=hasD?{pos:30,desc:186,qty:44,unit:62,disc:62,dnet:62,total:65}:{pos:
   const hasB=showB&&!!clean(l.brand||""),bT=hasB?clean(l.brand):"",bW=hasB?wd(bT,B,9)+7:0;let mdl=l.model&&showM?wrap(l.model,B,9.5,DW-18):[];let inl=false;if(hasB&&mdl.length&&bW+wd(mdl[0],B,9.5)<=DW-18){inl=true;const rest=wrap(l.model,B,9.5,DW-18-bW);mdl=rest}
   const nb=(hasB&&!inl?1:0)+mdl.length;
   const rh=Math.max(38,17+Math.max(nb-1,0)*13+(dsc.length?(onlyD?dsc.length*13.5-13.5:4+dsc.length*11.5):0)+13);
-  {const isLast=sc===LASTSC,n0=sl.length,NT=(hasD?150:118)+30+(SC.length>1&&sc.sdOn&&+sc.sd>0?70:0),res=isLast&&n0>1?(j===n0-1?NT:j===n0-2?NT+48:0):0;if(y-rh-res<78)newPage()}
+  {const isLast=sc===LASTSC,n0=sl.length,NT=(hasD?150:118)+30+(SC.length>1&&sc.sdOn&&+sc.sd>0?70:0),res=isLast&&n0>1?(j===n0-1?NT:0):0;if(y-rh-res<78)newPage()}
   if(j%2===1)rect(M,y-rh,CW,rh,STRIPE);
   const ty=y-17;
   {const k=ci("pos");if(k>=0)TC(String(j+1),xs[k],cols[k][1],ty,F,9,MUT)}
