@@ -1421,7 +1421,7 @@ if(tab==="rental"&&CATS.includes(folder)&&subf===null&&folder!=="Other"&&(subLis
   }else if(tab==="rental"){
    h+=`<tfoot class="tv"><tr><td colspan="${cfg.c.length+1}">Total equipment value (purchase price × quantity)</td><td>${eur(rows.reduce((a,r)=>a+(+r.qty||0)*(+r.ach||0),0))}</td><td></td></tr></tfoot>`;
   }else if(cfg.sum){
-   h+=`<tfoot><tr><td colspan="${cfg.c.length+1}">${cfg.sumL}</td><td>${fmt(rows.reduce((a,r)=>a+cfg.sum(r),0))}${tab==="stock"?" €":""}</td><td></td></tr></tfoot>`;
+   h+=`<tfoot><tr><td colspan="${cfg.c.length+1}">${cfg.sumL}</td><td style="white-space:nowrap">${fmt(rows.reduce((a,r)=>a+cfg.sum(r),0))}${tab==="stock"?" €":""}</td><td></td></tr></tfoot>`;
   }
   $("tbl").innerHTML=h+"</table>";
   if(tab==="rental"&&CATS.includes(folder)&&folder!=="Other"&&subf===null&&!subList(folder).length){$("tbl").insertAdjacentHTML("afterbegin",'<div class="ph" style="margin-bottom:8px"><span></span><button class="eq" id="mksf">+ Subfolder</button></div>');$("mksf").onclick=()=>{wantSub=folder;draw()}}
