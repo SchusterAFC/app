@@ -2269,9 +2269,8 @@ function drawInvoicePage(){
  const el=$("tbl");
  if(invOpen){
   const t=ts.find(x=>x.id===invOpen);
-  el.innerHTML=`<div class="card"><div class="ph" style="margin:0"><button class="eq bk" id="ivb" title="Back">Back</button><b>${esc(t.nume||"(no name)")}</b><span style="color:var(--mut)">${per(t)}</span></div></div><div id="ivb2" style="margin-top:10px"></div>`;
-  $("ivb").onclick=()=>{invOpen=null;drawInvoicePage()};
-  drawInvoice($("ivb2"),t);return;
+  el.innerHTML=`<div class="card"><div class="ph evh"><span class="evt">${esc(t.nume||"(no name)")}</span>${clientName(t.cid)?`<span style="color:var(--ac)">👤 ${esc(clientName(t.cid))}</span>`:""}<span style="color:var(--mut)">${per(t)}</span></div></div><div id="ivb2" style="margin-top:10px"></div>`;
+    drawInvoice($("ivb2"),t);return;
  }
  el.innerHTML=`<div class="ph"><b>Invoice</b><span style="color:var(--mut)">Choose the event</span></div>`+evList(false);
  el.querySelectorAll(".evc[data-id]").forEach(c=>c.onclick=()=>{invOpen=c.dataset.id;drawInvoicePage()});
