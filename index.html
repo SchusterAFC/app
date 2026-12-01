@@ -1016,7 +1016,8 @@ async function offFxFetch(){
  const parse=t=>{const d=(t.match(/<Cube date="([\d-]+)"/)||[])[1],m=t.match(/<Rate currency="EUR"[^>]*>([\d.,]+)<\/Rate>/);if(!d||!m)throw new Error("parse");return{rate:parseFloat(m[1].replace(",",".")),date:d}};
  const g1=(async()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);try{const rs=await fetch("https://www.cursbnr.ro/api/v1/rates?currency=EUR",{signal:ac.signal,cache:"no-store"});if(rs.ok){const j=await rs.json(),v=parseFloat(j&&j.rates&&j.rates.EUR);if(v>0&&j.date)return{rate:v,date:j.date}}}catch(e){}finally{clearTimeout(tm)}return null})();
  const g2=(async()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);try{const rs=await fetch("https://www.bnr.ro/nbrfxrates.xml",{signal:ac.signal,cache:"no-store"});if(rs.ok)return parse(await rs.text())}catch(e){}finally{clearTimeout(tm)}return null})();
- {const all=(await Promise.all([g1,g2])).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(all.length){offFxSave(all[0].rate,all[0].date);return all[0]}}
+ const g3=(async()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);try{const rs=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent("https://www.bnr.ro/nbrfxrates.xml"),{signal:ac.signal,cache:"no-store"});if(rs.ok)return parse(await rs.text())}catch(e){}finally{clearTimeout(tm)}return null})();
+ {const all=(await Promise.all([g1,g2,g3])).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(all.length){offFxSave(all[0].rate,all[0].date);return all[0]}}
  {const f=cfgDoc("fxrate");if(+f.rate>0)return{rate:+f.rate,date:f.date,cached:true}}
  throw new Error("net");
 }
