@@ -1040,11 +1040,11 @@ function loadPdfLib(){return window.PDFLib?Promise.resolve(window.PDFLib):new Pr
 let cliProv=false;
 const cliSw=()=>`<div class="ph selbar" style="margin-bottom:10px;justify-content:flex-start"><span class="sb"><button class="eq" data-cs="c" style="${cliProv?"":"border-color:var(--ac);color:var(--ac)"}">Clients</button><button class="eq" data-cs="p" style="${cliProv?"border-color:var(--ac);color:var(--ac)":""}">Providers</button></span></div>`;
 const bindCliSw=()=>$("tbl").querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{cliProv=b.dataset.cs==="p";provOpen=null;draw()});
-let provOpen=null;
+let provOpen=null,provL=null;
 function drawProvs(){
  $("add").style.display="none";$("tbl").classList.add("flat");$("tbl").style.display="";$("pick").innerHTML="";
- const L=(cfgDoc("provdir").list||[]).map(x=>({...x})),FL=[["n","Name"],["cno","Customer No."],["attn","Contact person"],["addr","Address"],["zip","Postal code"],["ph","Phone"],["em","Email"]];
- const save=()=>saveCfg("provdir",{list:L});
+ const L=((provL&&Date.now()-provL.t<4000)?provL.l:(cfgDoc("provdir").list||[])).map(x=>({...x})),FL=[["n","Name"],["cno","Customer No."],["attn","Contact person"],["addr","Address"],["zip","Postal code"],["ph","Phone"],["em","Email"]];
+ const save=()=>{provL={l:L.map(x=>({...x})),t:Date.now()};saveCfg("provdir",{list:L})};
  const cur=provOpen?L.find(x=>x.id===provOpen):null;if(provOpen&&!cur)provOpen=null;
  if(!cur){
   const S=[...L].sort((a,b)=>String(a.n||"").localeCompare(String(b.n||"")));
@@ -1054,7 +1054,7 @@ function drawProvs(){
   $("tbl").querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>{provOpen=b.dataset.po;drawProvs()});
   return}
  $("tbl").innerHTML=`<div class="ph selbar" style="margin-bottom:10px"><button class="eq bk" id="pvb">Back</button><button class="dl" id="pvd" title="Delete provider">×</button></div><div class="card" style="padding:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">${FL.map(([k,l])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);flex:${k==="addr"?"2 1 260px":"1 1 170px"}">${l}<input data-pf="${k}" value="${esc(cur[k]||"")}"></label>`).join("")}</div></div>`;
- $("pvb").onclick=()=>{provOpen=null;drawProvs()};
+ $("pvb").onclick=()=>{if(!String(cur.n||"").trim()){const k=L.findIndex(x=>x.id===provOpen);if(k>=0){L.splice(k,1);save()}}provOpen=null;drawProvs()};
  $("pvd").onclick=()=>{const k=L.findIndex(x=>x.id===provOpen);if(k>=0)L.splice(k,1);save();provOpen=null;drawProvs()};
  $("tbl").querySelectorAll("[data-pf]").forEach(i=>i.onchange=()=>{const x=L.find(y=>y.id===provOpen);if(x){x[i.dataset.pf]=i.value.trim();save()}});
 }
