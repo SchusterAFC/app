@@ -2830,6 +2830,13 @@ init();
  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.body,{childList:true,subtree:true});
  run();
 })();
+;(function(){
+ const fit=()=>{document.querySelectorAll(".otb").forEach(t=>{try{t.style.zoom="";const p=t.parentElement;if(!p||innerWidth>1100)return;const w=t.offsetWidth,cw=p.clientWidth;if(w>cw+1&&cw>0)t.style.zoom=Math.max(.45,(cw-2)/w).toFixed(3)}catch(e){}})};
+ let q=0;const sch=()=>{if(q)clearTimeout(q);q=setTimeout(()=>{q=0;fit()},120)};
+ new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});
+ addEventListener("resize",sch);addEventListener("orientationchange",()=>setTimeout(fit,300));
+ sch();
+})();
 </script>
 </body>
 </html>
