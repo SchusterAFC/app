@@ -2857,7 +2857,7 @@ init();
  run();
 })();
 ;(function(){
- const fit=()=>{document.querySelectorAll(".otb").forEach(t=>{try{t.style.zoom="";const p=t.parentElement;if(!p||innerWidth>1100)return;const w=t.offsetWidth,cw=p.clientWidth;if(w>cw+1&&cw>0)t.style.zoom=Math.max(.45,(cw-2)/w).toFixed(3)}catch(e){}})};
+ const fit=()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest(".otb"))return;document.querySelectorAll(".otb").forEach(t=>{try{const land=innerWidth>innerHeight&&innerWidth<=1100,old=t.style.zoom;if(!land){if(old)t.style.zoom="";return}t.style.zoom="";const p=t.parentElement;if(!p)return;const w=t.offsetWidth,cw=p.clientWidth;let z="";if(w>cw+1&&cw>0)z=Math.max(.45,(cw-2)/w).toFixed(3);if(z)t.style.zoom=z}catch(e){}})};
  let q=0;const sch=()=>{if(q)clearTimeout(q);q=setTimeout(()=>{q=0;fit()},120)};
  new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});
  addEventListener("resize",sch);addEventListener("orientationchange",()=>setTimeout(fit,300));
