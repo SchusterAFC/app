@@ -1040,7 +1040,7 @@ const cliSw=()=>`<div class="ph selbar" style="margin-bottom:10px;justify-conten
 const bindCliSw=()=>$("tbl").querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{cliProv=b.dataset.cs==="p";draw()});
 function drawProvs(){
  $("add").style.display="none";$("tbl").classList.add("flat");$("tbl").style.display="";$("pick").innerHTML="";
- const L=(cfgDoc("provdir").list||[]).map(x=>({...x})),FL=[["n","Name"],["attn","Contact person"],["addr","Address"],["zip","Postal code"],["ph","Phone"],["em","Email"]];
+ const L=(cfgDoc("provdir").list||[]).map(x=>({...x})),FL=[["n","Name"],["cno","Customer No."],["attn","Contact person"],["addr","Address"],["zip","Postal code"],["ph","Phone"],["em","Email"]];
  const save=()=>saveCfg("provdir",{list:L});
  $("tbl").innerHTML=cliSw()+`<div class="ph selbar" style="margin-bottom:10px"><span class="sb"><button class="btn" id="pva">+ Add provider</button></span><span style="color:var(--mut);font-size:13px">Used when you export an offer for one provider (the provider replaces the client on the PDF).</span></div>`+(L.length?L.map((p,i)=>`<div class="card" data-pi="${i}" style="margin-bottom:10px;padding:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">${FL.map(([k,l])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);flex:${k==="addr"?"2 1 260px":"1 1 170px"}">${l}<input data-pf="${k}" value="${esc(p[k]||"")}"></label>`).join("")}<button class="dl" data-pd="${i}" title="Delete">×</button></div></div>`).join(""):`<div class="card" style="padding:16px;color:var(--mut)">No providers yet. Add one, then pick it in the Provider column of an offer.</div>`);
  bindCliSw();
@@ -1214,7 +1214,7 @@ ${offSecs(o).map(secCard).join("")}<div style="padding:26px 0 18px;display:flex;
 async function offerPdf(o){
  if(String(o.provSel||"").trim()){const pn=String(o.provSel).trim(),pk=pn.toLowerCase(),pi=((cfgDoc("provdir").list)||[]).find(x=>String(x.n||"").trim().toLowerCase()===pk)||{},mg=new Map();
   (o.lines||[]).filter(l=>String(l.prov||"").trim().toLowerCase()===pk).forEach(l=>{const nz=x=>String(x||"").trim().toLowerCase(),key=nz(l.brand)+"|"+nz(l.model)+(nz(l.model)?"":"|"+nz(l.desc)),q=+l.qty||0;if(mg.has(key)){const m=mg.get(key);m.qty=(+m.qty||0)+q;if(!m.desc&&l.desc)m.desc=l.desc;if(!m.unit&&l.unit)m.unit=l.unit}else mg.set(key,{...l,qty:q,sec:"__pm"})});
-  o={...o,provSel:pn,client:pi.n||pn,attn:pi.attn||"",addr:pi.addr||"",zip:pi.zip||"",logos:[],logo:"",secs:[{id:"__pm",name:"",np:false}],lines:[...mg.values()]}}
+  o={...o,provSel:pn,client:pi.n||pn,attn:pi.attn||"",addr:pi.addr||"",zip:pi.zip||"",cno:pi.cno||"",logos:[],logo:"",secs:[{id:"__pm",name:"",np:false}],lines:[...mg.values()]}}
  const P=await loadPdfLib(),{PDFDocument,StandardFonts,rgb}=P;
  const doc=await PDFDocument.create();
  const F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold),I=await doc.embedFont(StandardFonts.HelveticaOblique);
@@ -1259,11 +1259,11 @@ const baseW=hasD?{pos:26,desc:213,qty:38,unit:58,disc:58,dnet:58,total:60}:{pos:
  [per.p?"Tel: "+per.p:"","office@assembly.ro","www.schuster-audio.com"].forEach(t=>{if(t){TR(t,W-M,sy,F,8.5,WHITE);sy-=11.5}});
  // ---- prepared for panel
  let y=H-BH-30;
- if(o.client||o.attn||o.addr||clean(o.zip||"")||offLogos(o).length){
+ if(o.client||o.attn||o.addr||clean(o.zip||"")||clean(o.cno||"")||offLogos(o).length){
   const ls=offLogos(o),im=[];const trimLogo=u=>new Promise(res=>{try{const I=new Image();I.onload=()=>{try{const w=I.naturalWidth,h=I.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(I,0,0);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;if(d[k+3]>20&&!(d[k]>245&&d[k+1]>245&&d[k+2]>245)){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1<0||(x1-x0+1)*(y1-y0+1)>=w*h*.97)return res(u);const o2=document.createElement("canvas");o2.width=x1-x0+1;o2.height=y1-y0+1;o2.getContext("2d").drawImage(c,x0,y0,o2.width,o2.height,0,0,o2.width,o2.height);res(o2.toDataURL("image/png"))}catch(e){res(u)}};I.onerror=()=>res(u);I.src=u}catch(e){res(u)}});
    for(const u0 of ls){try{im.push(await doc.embedPng(await trimLogo(u0)))}catch(e){try{im.push(await doc.embedPng(u0))}catch(e2){}}}
   const LG=14;let sz=[];if(im.length){const H0=40,raw=im.map(g=>g.width*H0/g.height),tot=raw.reduce((a,b)=>a+b,0)+LG*(im.length-1),f=Math.min(1,CW*.46/tot);sz=im.map((g,i)=>({g,w:raw[i]*f,h:H0*f}))}const lw=sz.length?sz.reduce((a,z)=>a+z.w,0)+LG*(sz.length-1):0;const TW=CW-32-(lw?lw+26:0);
-  const AL=[...(clean(o.addr||"")?wrap(clean(o.addr),F,9,Math.min(CW*.5,TW)).slice(0,3):[]),...(clean(o.zip||"")?["Postal code: "+clean(o.zip)]:[])];const CL=String(o.client||"").split(/\r?\n/).filter(x=>clean(x)).flatMap(x=>wrap(clean(x),B,12.5,TW)).slice(0,4);const ph=72+AL.length*12+Math.max(CL.length-1,0)*15;rect(M,y-ph,CW,ph,STRIPE);fade(M,y-ph,CW*.8,ph);
+  const AL=[...(clean(o.addr||"")?wrap(clean(o.addr),F,9,Math.min(CW*.5,TW)).slice(0,3):[]),...(clean(o.zip||"")?["Postal code: "+clean(o.zip)]:[]),...(clean(o.cno||"")?["Customer No.: "+clean(o.cno)]:[])];const CL=String(o.client||"").split(/\r?\n/).filter(x=>clean(x)).flatMap(x=>wrap(clean(x),B,12.5,TW)).slice(0,4);const ph=72+AL.length*12+Math.max(CL.length-1,0)*15;rect(M,y-ph,CW,ph,STRIPE);fade(M,y-ph,CW*.8,ph);
   T(L("PREPARED FOR","PREGĂTIT PENTRU"),M+16,y-17,B,7,MUT);
   const cy=o.attn&&CL.length?y-53:y-35;if(o.attn)T("Attn: "+o.attn,M+16,o.client?y-34:y-35,F,9.5,INK);CL.forEach((t,i)=>T(t,M+16,cy-i*15,B,12.5,NAVY));
   {let ay=(o.client?cy-(Math.max(CL.length,1)-1)*15-16:y-35-(o.attn?16:0));AL.forEach(t=>{T(t,M+16,ay,F,9,MUT);ay-=12})}
