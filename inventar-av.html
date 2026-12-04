@@ -2822,7 +2822,7 @@ async function schedulePdf(t,o){
  {const fl=fixed.filter(k=>k[1]===0).length,sf=fixed.reduce((q,k)=>q+k[1],0),need=fl*110;if(fl&&CW-sf<need){const sc=(CW-need)/sf;fixed.forEach(k=>{if(k[1])k[1]*=sc})}}
  const rest=CW-fixed.reduce((q,k)=>q+k[1],0),flex=fixed.filter(k=>k[1]===0);flex.forEach(k=>k[1]=rest/flex.length);if(!flex.length)fixed[fixed.length-1][1]+=rest;
  if(!R.length){T("No dates on this event",M,y-10,I,10,MUT);y-=30}
- else table(fixed,R.map(r=>{const o2=[r.date];if(C.type)o2.push(r.type);if(C.city)o2.push(r.city);if(C.venue)o2.push(r.venue);if(C.crew)o2.push(r.crew);if(C.inv)o2.push("\x04"+(r.inv?1:0)+(r.paid?1:0));return o2}));
+ else table(fixed,R.map(r=>{const o2=[r.date];if(C.type)o2.push(r.type);if(C.city)o2.push(r.city);if(C.venue)o2.push(r.venue);if(C.crew)o2.push(r.crew);if(C.inv)o2.push(r.off?"":"\x04"+(r.inv?1:0)+(r.paid?1:0));return o2}));
  pages.forEach((pg,i)=>{pg.drawText("Internal document  -  Page "+(i+1)+" / "+pages.length,{x:M,y:28,size:7.5,font:F,color:MUT})});
  return await doc.save();
 }
@@ -2841,7 +2841,7 @@ function openSchExport(t,rows,sel){
   let fh=null;if(typeof window.showSaveFilePicker==="function"){try{fh=await window.showSaveFilePicker({suggestedName:fn,types:[{description:"PDF document",accept:{"application/pdf":[".pdf"]}}]})}catch(e){if(e&&e.name==="AbortError")return;fh=null}}
   const dl=fh?null:await claude.use("downloads").catch(()=>null);if(!fh&&!dl){notify("Download is not available here");return}
   ov.remove();
-  try{notify("Building PDF…");const bytes=await schedulePdf(t,{cols,rows:R.map(x=>({date:x.d?fd(x.d)+"\x01"+wdn(x.d):"TBA",type:tipL(x),city:x.o||"",venue:x.s||"",crew:crewArr(x.c).join(", "),inv:!!(x.inv||x.ipd),paid:!!x.ipd})),date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)});
+  try{notify("Building PDF…");const bytes=await schedulePdf(t,{cols,rows:R.map(x=>({date:x.d?fd(x.d)+"\x01"+wdn(x.d):"TBA",type:tipL(x),city:x.o||"",venue:x.s||"",crew:crewArr(x.c).join(", "),inv:!!(x.inv||x.ipd),paid:!!x.ipd,off:x.k==="free"&&!x.tr})),date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)});
    if(fh){const w=await fh.createWritable();await w.write(bytes);await w.close();notify("Saved "+fh.name)}else await dl.save({filename:fn,data:bytes})}
   catch(e){if(!(e&&(e.code==="declined"||e.code==="cancelled")))notify("Could not build the PDF"+(e&&e.message?": "+e.message:""))}}}
 async function costsPdf(t,o){
