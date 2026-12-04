@@ -397,7 +397,7 @@ body.lpd,body.lpd *{-webkit-user-select:none!important;user-select:none!importan
 body.gst .adm{display:none!important}
 body.gst #add,body.gst td.x,body.gst .axa{display:none!important}
 #axsv{position:fixed;right:12px;bottom:10px;z-index:90;font-size:11px;padding:3px 9px;border-radius:99px;background:var(--card);color:var(--mut);border:1px solid var(--bd);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
-#axsv.on{opacity:.95;transform:none}#axsv.bad{color:#e5534b;border-color:#e5534b}
+.cx{position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:99px;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-size:12px;max-width:calc(100vw - 24px);box-shadow:0 4px 14px -6px rgba(0,0,0,.4)}.cx i{width:9px;height:9px;border-radius:50%;flex:none;background:#2fb67c}.cx-ok{padding:6px;opacity:.55}.cx-ok:hover{opacity:1}.cx-load i,.cx-off i{background:#e0a030}.cx-err{border-color:#e5534b}.cx-err i{background:#e5534b}.cx-load i{animation:cxp 1s infinite alternate}@keyframes cxp{to{opacity:.3}}@media (prefers-reduced-motion:reduce){.cx-load i{animation:none}}#axsv.on{opacity:.95;transform:none}#axsv.bad{color:#e5534b;border-color:#e5534b}
 #axut{position:fixed;left:14px;bottom:14px;z-index:95;display:flex;align-items:center;gap:14px;background:#23272f;color:#fff;border-radius:10px;padding:9px 10px 9px 14px;font-size:14px;box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 28px)}
 #axut.on{opacity:1;transform:none;pointer-events:auto}
 #axut button{border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;border-radius:7px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -433,7 +433,7 @@ body.gst #add,body.gst td.x,body.gst .axa{display:none!important}
 html.axl body{zoom:1.16}
 html.axh body{--mut:var(--tx);--bd:color-mix(in srgb,var(--tx) 55%,transparent);font-weight:500}
 @media (pointer:coarse){.btn,.eq,.axs,.axa,.axr,#esw button,#axut button,.ipill,#gb,select{min-height:40px}td.x button,.fd>.x,.hce{min-width:38px;min-height:38px}#esw label,#esw .seg button{min-height:38px}.axck{min-height:36px}.axki{padding:13px 16px}}
-@media (max-width:640px){.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.axg{grid-template-columns:1fr}.axtitle{font-size:20px}#axsv{bottom:64px}.axbx{padding:14px}.axgr>span{width:100%}}
+@media (max-width:640px){.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.axg{grid-template-columns:1fr}.axtitle{font-size:20px}#axsv,.cx{bottom:64px}.axbx{padding:14px}.axgr>span{width:100%}}
 
 .axseg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:12px}
 .axseg button{border:0;background:transparent;color:var(--tx);padding:8px 16px;font-size:13px;cursor:pointer;font-family:inherit}.axseg button+button{border-left:1px solid var(--bd)}.axseg button.on{background:var(--ac);color:var(--act);font-weight:700}
@@ -1065,13 +1065,18 @@ const payTot=r=>(+r.suma||0);
 function lsGet(k){try{return JSON.parse(localStorage.getItem("av_"+k))||[]}catch(e){return[]}}
 function lsSet(k,v){try{localStorage.setItem("av_"+k,JSON.stringify(v))}catch(e){}}
 
+const cx={st:"load",msg:"Loading data…"};
+function cxSet(st,msg){if(!useDb)return;cx.st=st;cx.msg=msg||(st==="ok"?"Connected":"");let el=document.getElementById("cxs");if(!el){el=document.createElement("div");el.id="cxs";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}el.className="cx cx-"+st;el.innerHTML='<i></i>'+(st==="ok"?"":"<span>"+esc(cx.msg)+"</span>");el.title=cx.msg}
+function cxErr(k,e){const c=(e&&e.code)||"";cxSet("err",c==="permission-denied"?"No permission to read "+k+". Sign in with an authorized account.":c==="resource-exhausted"?"Firebase daily limit reached. Data loads again after the quota resets.":c==="unavailable"?"Server unreachable. Working with the copy saved on this device.":"Could not read "+k+": "+(c||(e&&e.message)||"unknown error"))}
+window.addEventListener("offline",()=>cxSet("off","Offline. Changes are kept on this device and sync when you are back online."));
+window.addEventListener("online",()=>{if(cx.st==="off")cxSet("ok")});
 async function init(){
  let db=null;
  try{db=await claude.use("db")}catch(e){}
- const loadTimer=setTimeout(()=>{},10000);
+ const loadTimer=setTimeout(()=>{if(useDb&&cx.st==="load")cxSet("err","Data is taking long to load. Check the connection, then refresh the page.")},12000);
  Object.keys(T).forEach(k=>{
   data[k]=[];
-  if(db){useDb=true;db.collection(k).onSnapshot(s=>{clearTimeout(loadTimer);data[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(k==="rental")splitRen(data[k]);setTimeout(migStock,600);setTimeout(restoreOrph,900);setTimeout(restoreCats,1300);setTimeout(restoreAll,1700);setTimeout(restoreCfg2,2100);setTimeout(copyMS,2600);setTimeout(fillPrices,3200);setTimeout(fillPrices2,9000);setTimeout(homeMeyer,1500);setTimeout(fillCodes,12000);if(k==="cfg"&&tab==="offers"){offSnap();return}if(k===tab||((tab==="rental"||tab==="stock")&&k==="cfg")||((tab==="pay"||tab==="members")&&(k==="tours"||k==="members"||k==="paid"||k==="pay"))||(tab==="invoice"&&(k==="tours"||k==="members"||k==="rental"||k==="paid"||k==="pay")))snapDraw()},e=>console.error(e))}
+  if(db){useDb=true;if(cx.st==="load")cxSet("load","Loading data…");db.collection(k).onSnapshot(s=>{clearTimeout(loadTimer);cxSet(navigator.onLine===false?"off":"ok",navigator.onLine===false?"Offline. Changes are kept on this device and sync when you are back online.":"");data[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(k==="rental")splitRen(data[k]);setTimeout(migStock,600);setTimeout(restoreOrph,900);setTimeout(restoreCats,1300);setTimeout(restoreAll,1700);setTimeout(restoreCfg2,2100);setTimeout(copyMS,2600);setTimeout(fillPrices,3200);setTimeout(fillPrices2,9000);setTimeout(homeMeyer,1500);setTimeout(fillCodes,12000);if(k==="cfg"&&tab==="offers"){offSnap();return}if(k===tab||((tab==="rental"||tab==="stock")&&k==="cfg")||((tab==="pay"||tab==="members")&&(k==="tours"||k==="members"||k==="paid"||k==="pay"))||(tab==="invoice"&&(k==="tours"||k==="members"||k==="rental"||k==="paid"||k==="pay")))snapDraw()},e=>console.error(e))}
   else{data[k]=lsGet(k);if(k==="rental")splitRen(data[k]);if(k==="cfg")setTimeout(migStock,600)}
  });
  col=axWrap(db);

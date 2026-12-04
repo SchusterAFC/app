@@ -85,7 +85,7 @@ async function fbStart(){
 }
 let fbShown=false;
 function fbErr(e,k){
- console.error(e);
+ console.error(e);if(typeof cxErr==="function")cxErr(k,e);
  if(k&&["stock","rental","clients","pay","paid"].includes(k))return;
  if(fbShown||!e||e.code!=="permission-denied")return;fbShown=true;
  const em=(window.fbUser&&window.fbUser.email)||"";
