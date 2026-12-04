@@ -2889,7 +2889,7 @@ async function costsPdf(t,o){
   if(a.length)table([["Date",84,"l"],["Note",CW-84-110,"l"],["Amount",110,"r",1]],a.map(x=>[fd(x.d),x.n||"",eur(+x.a||0)]));else{T("No payment yet",M+4,y-12,I,9,MUT);y-=22}
   y-=10;need(70);const bh=54;rect(M,y-bh,CW,bh,NAVY);T(lblA.toUpperCase(),M+16,y-18,B,7,SOFT);T(eur(got),M+16,y-40,B,16,WHITE);
   const lt=left<=0?(left<0?"OVERPAID":"PAID IN FULL"):lblB.toUpperCase();TR(lt,M+CW-16,y-18,B,7,SOFT);TR(left<=0?(left<0?eur(-left):"-"):eur(left),M+CW-16,y-40,B,16,WHITE);y-=bh+26};
- if(o.eq){const E=eqLines(t);band("Equipment",E.groups.reduce((a,g)=>a+g.rows.length,0)+" items");
+ if(o.eq){const E=eqLines(t);band("Equipment",o.eqd===false?"":E.groups.reduce((a,g)=>a+g.rows.length,0)+" items");
   if(!E.groups.length){T("No equipment on this event",M,y-10,I,10,MUT);y-=30}
   if(o.eqd===false){if(E.groups.length)table([["Group",CW-84,"l",1],["Total",84,"r",1]],E.groups.map(g=>[g.name,eur(g.sub)]));y-=14}else
   E.groups.forEach((g,gi)=>{if(E.groups.length>1||gi>0){need(70);y-=2;T(g.name,M+4,y-8,B,9.5,NAVY);y-=16}
