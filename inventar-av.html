@@ -2880,7 +2880,7 @@ function eqLines(t){
  let total=0;
  const groups=grps.map(g=>{const rows=[...mine.filter(r=>gOf(r.id)===g.id).map(r=>({k:r.id,brand:r.brand||"",nume:r.nume||"",qty:+items[r.id]||0,unit:effT(t,r),fac:ifac(t,r.id)})),...ext.filter(x=>xg(x)===g.id).map(x=>({k:x.id,brand:x.b||"",nume:x.n||"",qty:+x.q||0,unit:+x.p||0,fac:xfac(t,x)}))].map((r,i)=>({...r,i})).sort((a,b)=>ord(a.k)-ord(b.k)||a.i-b.i);
   {const lq=t.lkp||{},isC=r=>{const p=lq[r.k];return !!p&&p!==r.k&&rows.some(z=>z.k===p)},R2=rows.filter(r=>!isC(r)).flatMap(r=>[r,...rows.filter(c=>isC(c)&&lq[c.k]===r.k).map(c=>({...c,ch:true,brand:""}))]);rows.length=0;R2.forEach(x=>rows.push(x))}
-  rows.forEach(r=>{r.tot=r.qty*r.unit*r.fac;});const sub=rows.reduce((a,r)=>a+r.tot,0);total+=sub;return{name:g.n||"Equipment",rows,sub}}).filter(g=>g.rows.length);
+  rows.forEach(r=>{r.tot=r.qty*r.unit*r.fac;});const sub=rows.reduce((a,r)=>a+r.tot,0);total+=sub;return{name:g.n||"Equipment",rows,sub}});
  return{groups,total}}
 async function schedulePdf(t,o){
  const P=await loadPdfLib(),{PDFDocument,StandardFonts,rgb,PDFName}=P;
@@ -2997,10 +2997,10 @@ async function costsPdf(t,o){
   y-=10;need(70);const bh=54;rect(M,y-bh,CW,bh,NAVY);T(lblA.toUpperCase(),M+16,y-18,B,7,SOFT);T(eur(got),M+16,y-40,B,16,WHITE);
   const lt=left<=0?(left<0?"OVERPAID":"PAID IN FULL"):lblB.toUpperCase();TR(lt,M+CW-16,y-18,B,7,SOFT);TR(left<=0?(left<0?eur(-left):"-"):eur(left),M+CW-16,y-40,B,16,WHITE);y-=bh+26};
  if(o.eq){const E=eqLines(t);band("Equipment",o.eqd===false?"":E.groups.reduce((a,g)=>a+g.rows.length,0)+" items");
-  if(!E.groups.length){T("No equipment on this event",M,y-10,I,10,MUT);y-=30}
+  if(E.groups.length<=1&&!E.groups.some(g=>g.rows.length)){T("No equipment on this event",M,y-10,I,10,MUT);y-=30}
   if(o.eqd===false){if(E.groups.length)table([["Group",CW-84,"l",1],["Total",84,"r",1]],E.groups.map(g=>[g.name,eur(g.sub)]));y-=14}else
-  E.groups.forEach((g,gi)=>{if(E.groups.length>1||gi>0){need(70);y-=2;T(g.name,M+4,y-8,B,9.5,NAVY);y-=16}
-   table([["Brand",100,"l",1],["Equipment",CW-100-46-72-44-84,"l",1],["Qty",46,"c",1],["Price",72,"r"],["Factor",44,"c"],["Total",84,"r",1]],g.rows.map(r=>{const a=[r.brand,r.nume,String(r.qty),eur(r.unit),"x"+(+r.fac.toFixed(2)),eur(r.tot)];if(r.ch)a.ch=true;return a}),E.groups.length>1?["Subtotal "+g.name,eur(g.sub)]:null);y-=14});
+  (E.groups.length<=1&&!E.groups.some(g=>g.rows.length)?[]:E.groups).forEach((g,gi)=>{if(E.groups.length>1||gi>0){need(70);y-=2;T(g.name,M+4,y-8,B,9.5,NAVY);y-=16}
+   table([["Brand",100,"l",1],["Equipment",CW-100-46-72-44-84,"l",1],["Qty",46,"c",1],["Price",72,"r"],["Factor",44,"c"],["Total",84,"r",1]],(g.rows.length?g.rows.map(r=>{const a=[r.brand,r.nume,String(r.qty),eur(r.unit),"x"+(+r.fac.toFixed(2)),eur(r.tot)];if(r.ch)a.ch=true;return a}):[["","No items","","","",""]]),E.groups.length>1?["Subtotal "+g.name,eur(g.sub)]:null);y-=14});
   need(50);{const th=34;rect(M,y-th,CW,th,NAVY);T("EQUIPMENT TOTAL",M+14,y-14,B,7.5,SOFT);T("quote of this event",M+14,y-26,F,8,SOFT);TR(eur(E.total),M+CW-14,y-22,B,14,WHITE);y-=th}
   pays(t.pay_equip,E.total,"Received","Remaining to pay");y-=0}
  if(o.tm){const R=o.tmRows||[],XS=o.tmX||[],tot=R.reduce((q,r)=>q+r.tot,0)+XS.reduce((q,x)=>q+(+x.a||0),0);if(o.eq)newPage();band("Team",R.length+(R.length===1?" member":" members")+(XS.length?" + "+XS.length+(XS.length===1?" position":" positions"):""));
